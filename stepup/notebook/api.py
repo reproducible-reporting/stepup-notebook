@@ -67,7 +67,7 @@ def convert_jupyter(
         Pass it to `make_inventory()` of StepUp Data to archive these files,
         e.g. to share a notebook together with the data and modules it uses.
     execute
-        If `True`, the notebook is executed before conversion.
+        When `True`, the notebook is executed before conversion.
         Otherwise, it is converted with the outputs stored in the notebook.
     parameters
         Arguments to pass to the notebook as a JSON-serializable mapping,
@@ -87,7 +87,7 @@ def convert_jupyter(
         Cells tagged `stepup-no-timeout` never time out.
         Only allowed when `execute` is `True`.
     optional
-        If `True`, the step is only executed when needed by other steps.
+        When `True`, the step is only executed when needed by other steps.
     resources
         Named resources required to run this step, e.g. `{"gpu": 1}`.
         See `stepup.core.api.step()` for details.
