@@ -91,8 +91,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             raise ReportedError(
                 f"A cell in {args.notebook} exceeded the timeout of {timeout} s. "
                 f"Tag the cell with '{NO_TIMEOUT_TAG}' to disable its timeout, "
-                "or change the timeout with the `timeout` argument of convert_jupyter() "
-                "or the STEPUP_NOTEBOOK_CELL_TIMEOUT environment variable."
+                "or change the timeout with the `timeout` argument of convert_jupyter(), "
+                "the --timeout option or the STEPUP_NOTEBOOK_CELL_TIMEOUT environment variable."
             ) from exc
     write_output(notebook, args.notebook, to, args.path_out)
     if args.info is not None:
