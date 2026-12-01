@@ -52,8 +52,13 @@ def test_convert_jupyter_timeout_zero(run_calls: list[RunCall]):
 
 
 def test_convert_jupyter_timeout_no_execute(run_calls: list[RunCall]):
-    with pytest.raises(StepUpError, match="`timeout` can only be given when `execute` is True"):
-        convert_jupyter("demo.ipynb", timeout=1200)
+    convert_jupyter("demo.ipynb", timeout=1200)
+    assert [call.command for call in run_calls] == ["sn-convert-jupyter demo.ipynb demo.html"]
+
+
+def test_convert_jupyter_timeout_invalid_no_execute(run_calls: list[RunCall]):
+    with pytest.raises(StepUpError, match="`timeout` must be a non-negative integer"):
+        convert_jupyter("demo.ipynb", timeout=-1)
     assert run_calls == []
 
 

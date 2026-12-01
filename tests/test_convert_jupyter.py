@@ -202,6 +202,10 @@ def test_parse_args_timeout():
     assert parse_args(["demo.ipynb", "--execute", "--timeout=30"]).timeout == 30
 
 
+def test_parse_args_timeout_no_execute():
+    assert parse_args(["demo.ipynb", "--timeout=30"]).timeout == 30
+
+
 def test_parse_args_parameters():
     args = parse_args(["demo.ipynb", "--execute", '--parameters={"dpi": 50}'])
     assert args.parameters == {"dpi": 50}
@@ -215,7 +219,7 @@ def test_parse_args_step_info():
 @pytest.mark.parametrize(
     ("argv", "message"),
     [
-        (["demo.ipynb", "--timeout=30"], "--timeout requires --execute"),
+        (["demo.ipynb", "--timeout=-1"], "must be a non-negative integer, got '-1'"),
         (["demo.ipynb", '--parameters={"dpi": 50}'], "--parameters requires --execute"),
         (["demo.ipynb", "--execute", "--timeout=-1"], "must be a non-negative integer, got '-1'"),
         (["demo.ipynb", "--execute", "--timeout=1.5"], "must be a non-negative integer, got '1.5'"),

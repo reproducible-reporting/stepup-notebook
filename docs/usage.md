@@ -92,7 +92,8 @@ convert_jupyter(
 )
 ```
 
-Parameters can only be given together with `execute=True`.
+Parameters can only be given together with `execute=True`,
+because the outputs stored in the notebook were computed with other parameters.
 They are inserted in a new cell right after the cell tagged `parameters`,
 so they override its default values.
 The keys of the dictionary must be valid Python identifiers and not keywords,
@@ -205,7 +206,7 @@ unless the notebook amends them as well.
 
 By default, the cells of a notebook have no time limit.
 You can set a limit in seconds for each cell with the `timeout` argument,
-which can only be given together with `execute=True`:
+which is only used together with `execute=True`:
 
 ```python
 convert_jupyter("analysis.ipynb", execute=True, timeout=600)

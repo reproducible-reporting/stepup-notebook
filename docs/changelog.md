@@ -34,8 +34,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   and a `PathError` for a notebook without the extension `.ipynb`,
   instead of a `ValueError` or `TypeError`.
   Both are subclasses of `ValueError`.
-- `convert_jupyter()` rejects `parameters` and `timeout` without `execute=True`,
-  instead of ignoring `timeout` and inserting the parameters in a notebook that is not executed.
+- `convert_jupyter()` and `sn-convert-jupyter` reject `parameters` without `execute=True`,
+  instead of inserting the parameters in a notebook that is not executed.
+  A `timeout` without `execute=True` is still ignored, and it is left out of the command.
 - `convert_jupyter()` accepts any mapping as `parameters`, not only a `dict`.
 - The command line of `sn-convert-jupyter` resembles the arguments of `convert_jupyter()`.
   It has the form `sn-convert-jupyter notebook [dest]`,

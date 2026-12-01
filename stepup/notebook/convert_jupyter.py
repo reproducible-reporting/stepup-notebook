@@ -377,7 +377,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_NOTEBOOK_CELL_TIMEOUT}, "
         "or no timeout when the variable is not set. "
         f"Cells tagged {NO_TIMEOUT_TAG} never time out. "
-        "Requires --execute.",
+        "Only used with --execute.",
     )
     parser.add_argument(
         "--parameters",
@@ -393,10 +393,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
-    if not args.execute:
-        for option in "parameters", "timeout":
-            if getattr(args, option) is not None:
-                parser.error(f"--{option} requires --execute")
+    if not args.execute and args.parameters is not None:
+        parser.error("--parameters requires --execute")
     try:
         check_extension(args.notebook, ".ipynb", "notebook")
         args.path_out = make_path_out_nb(args.notebook, args.dest, reject_existing_dir=True)

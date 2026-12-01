@@ -78,7 +78,7 @@ def convert_jupyter(
         or no timeout when the variable is not set.
         Changing `STEPUP_NOTEBOOK_CELL_TIMEOUT` does not cause notebooks to be executed again.
         Cells tagged `stepup-no-timeout` never time out.
-        Only allowed when `execute` is `True`.
+        Only used when `execute` is `True`.
     parameters
         Arguments to pass to the notebook as a JSON-serializable mapping,
         whose keys are valid Python identifiers and not keywords.
@@ -88,7 +88,8 @@ def convert_jupyter(
         which may then be overridden by the values in `parameters`.
         When the notebook has no cell tagged `parameters`,
         the new cell is inserted at the top of the notebook and a warning is printed.
-        Only allowed when `execute` is `True`.
+        Only allowed when `execute` is `True`,
+        because the outputs stored in the notebook were computed with other parameters.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -119,7 +120,8 @@ def convert_jupyter(
         When `path_nb` does not have the extension `.ipynb`,
         or when `dest` has an unsupported extension.
     StepUpError
-        When `parameters` or `timeout` is invalid, or given without `execute=True`.
+        When `parameters` or `timeout` is invalid,
+        or when `parameters` is given without `execute=True`.
 
     Notes
     -----
@@ -128,11 +130,8 @@ def convert_jupyter(
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
     """
-    if not execute:
-        if parameters is not None:
-            raise StepUpError("`parameters` can only be given when `execute` is True.")
-        if timeout is not None:
-            raise StepUpError("`timeout` can only be given when `execute` is True.")
+    if not execute and parameters is not None:
+        raise StepUpError("`parameters` can only be given when `execute` is True.")
     with subs_env_vars() as subs_env:
         su_path_nb = subs_env(path_nb)
         su_dest = subs_env(dest)
@@ -141,10 +140,12 @@ def convert_jupyter(
     path_out = make_path_out_nb(su_path_nb, su_dest)
     paths_out = [path_out, *coerce_paths(out)]
     parts = ["sn-convert-jupyter", shq(su_path_nb), shq(path_out)]
+    if timeout is not None:
+        timeout = check_timeout(timeout)
     if execute:
         parts.append("--execute")
-    if timeout is not None:
-        parts.append(f"--timeout={check_timeout(timeout)}")
+        if timeout is not None:
+            parts.append(f"--timeout={timeout}")
     if parameters is not None:
         # `shq()` is meant for paths: it would substitute variables and replace backslashes.
         parts.append(f"--parameters={shlex.quote(dump_parameters(parameters))}")
