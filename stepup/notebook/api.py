@@ -118,7 +118,9 @@ def convert_jupyter(
     ------
     PathError
         When `path_nb` does not have the extension `.ipynb`,
-        or when `dest` has an unsupported extension.
+        when `dest` is a file without the extension
+        `.html`, `.pdf`, `.ipynb`, `.tex`, `.md` or `.py`,
+        or when the output is `path_nb` itself.
     StepUpError
         When `parameters` or `timeout` is invalid,
         or when `parameters` is given without `execute=True`.
