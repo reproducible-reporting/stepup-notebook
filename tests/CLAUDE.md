@@ -5,13 +5,10 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 
 # Test Structure
 
-## Integration Examples
-
-Example tests copy a fixture directory to a temporary directory, run StepUp there,
-then compare the outputs against the `expected/` subdirectories.
-
-## Regenerating Expected Outputs
-
-```bash
-STEPUP_OVERWRITE_EXPECTED=1 pytest -vv tests/test_examples.py
-```
+The test suite uses the test infrastructure of StepUp Core.
+[Testing an Extension](https://reproducible-reporting.github.io/stepup-core/extending/testing/)
+describes it completely,
+including how to write an integration example and how to regenerate its expected outputs.
+With a checkout of StepUp Core next to this repository,
+the same page is `../stepup-core/docs/extending/testing.md`,
+relative to the root of this repository.

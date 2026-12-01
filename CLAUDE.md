@@ -10,7 +10,7 @@ when working with code in this repository.
 
 Guidance that applies to only part of the repo lives next to the code it governs:
 
-- `tests/CLAUDE.md`: test layout and regenerating expected outputs.
+- `tests/CLAUDE.md`: where the test infrastructure of StepUp Core is documented.
 - `docs/CLAUDE.md`: including files in documentation pages and regenerating the social card.
 
 ## Project Overview
