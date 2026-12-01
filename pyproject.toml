@@ -51,7 +51,7 @@ classifiers = [
     "Topic :: Education :: Computer Aided Instruction (CAI)",
 ]
 dependencies = [
-    "stepup>=4.3.0a1,<5.0.0a1",
+    "stepup>=4.3.0a2,<5.0.0a1",
 ]
 dynamic = ["version"]
 
