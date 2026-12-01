@@ -132,14 +132,14 @@ def convert_jupyter(
             raise StepUpError("parameters can only be given when execute is True.")
         if timeout is not None:
             raise StepUpError("timeout can only be given when execute is True.")
-    with subs_env_vars() as subs:
-        path_nb = subs(path_nb)
-        dest = subs(dest)
-        path_step_info = subs(path_step_info)
-    check_suffix(path_nb, ".ipynb", "path_nb")
-    path_out = make_path_out_nb(path_nb, dest)
+    with subs_env_vars() as subs_env:
+        su_path_nb = subs_env(path_nb)
+        su_dest = subs_env(dest)
+        su_path_step_info = subs_env(path_step_info)
+    check_suffix(su_path_nb, ".ipynb", "path_nb")
+    path_out = make_path_out_nb(su_path_nb, su_dest)
     paths_out = [path_out, *coerce_paths(out)]
-    parts = ["sn-convert-jupyter", shq(path_nb), shq(path_out)]
+    parts = ["sn-convert-jupyter", shq(su_path_nb), shq(path_out)]
     if execute:
         parts.append("--execute")
     if timeout is not None:
@@ -147,12 +147,12 @@ def convert_jupyter(
     if parameters is not None:
         # `shq()` is meant for paths: it would substitute variables and replace backslashes.
         parts.append(f"--parameters={shlex.quote(dump_parameters(parameters))}")
-    if path_step_info is not None:
-        parts.append(f"--step-info={shq(path_step_info)}")
-        paths_out.append(path_step_info)
+    if su_path_step_info is not None:
+        parts.append(f"--step-info={shq(su_path_step_info)}")
+        paths_out.append(su_path_step_info)
     return run(
         " ".join(parts),
-        inp=[path_nb, *coerce_paths(inp)],
+        inp=[su_path_nb, *coerce_paths(inp)],
         env=env,
         out=paths_out,
         vol=vol,
