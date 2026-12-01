@@ -19,6 +19,11 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ## [Unreleased][]
 
+### Added
+
+- `convert_jupyter()` has the arguments `env` and `vol`, with the same meaning as in `step()`,
+  for the environment variables and volatile files of a notebook.
+
 ### Changed
 
 - `convert_jupyter()` and `sn-convert-jupyter` no longer execute a notebook by default.

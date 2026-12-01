@@ -20,7 +20,9 @@ def convert_jupyter(
     dest: StrPath | None = None,
     *,
     inp: StrPath | Collection[StrPath] = (),
+    env: str | Collection[str] = (),
     out: StrPath | Collection[StrPath] = (),
+    vol: StrPath | Collection[StrPath] = (),
     path_step_info: StrPath | None = None,
     execute: bool = False,
     parameters: Mapping[str, Any] | None = None,
@@ -52,11 +54,20 @@ def convert_jupyter(
         One or more input files used by the notebook.
         You can also declare inputs with `amend(inp=...)` in the notebook,
         but specifying them here will make the scheduling more efficient.
+    env
+        One or more environment variables to which the notebook is sensitive.
+        When one of them changes, the step is executed again.
+        You can also declare them with `amend(env=...)` in the notebook.
+        See `stepup.core.api.step()` for details.
     out
         One or more output files produced by the notebook.
         You can also declare outputs with `amend(out=...)` in the notebook,
         but you can specify them here if you want to make the notebook execution optional,
         i.e. dependent on whether the outputs are used in other steps.
+    vol
+        One or more volatile files produced by the notebook.
+        You can also declare them with `amend(vol=...)` in the notebook.
+        See `stepup.core.api.step()` for details.
     path_step_info
         A JSON file to which all inputs and outputs of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
@@ -134,7 +145,9 @@ def convert_jupyter(
     return run(
         " ".join(parts),
         inp=[path_nb, *coerce_paths(inp)],
+        env=env,
         out=paths_out,
+        vol=vol,
         optional=optional,
         resources=resources,
         duration=duration,

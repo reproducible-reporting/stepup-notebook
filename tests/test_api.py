@@ -126,6 +126,14 @@ def test_convert_jupyter_pathlib_inp_out(run_calls: list[RunCall]):
     assert call.kwargs["out"] == ["demo.html", "plot.png"]
 
 
+def test_convert_jupyter_env_vol(run_calls: list[RunCall]):
+    convert_jupyter("demo.ipynb", env=["FOO", "BAR"], vol="cache.dat", execute=True)
+    (call,) = run_calls
+    assert call.command == "sn-convert-jupyter demo.ipynb demo.html --execute"
+    assert call.kwargs["env"] == ["FOO", "BAR"]
+    assert call.kwargs["vol"] == "cache.dat"
+
+
 def test_convert_jupyter_step_info(run_calls: list[RunCall]):
     convert_jupyter("demo.ipynb", out="plot.png", path_step_info="info dir/demo.json", execute=True)
     (call,) = run_calls

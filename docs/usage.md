@@ -142,6 +142,10 @@ amend(inp="data.csv", out="plot.png")
 The paths passed to `amend()` are relative to the directory of the notebook,
 whereas those passed to `convert_jupyter()` are relative to the directory of `plan.py`.
 
+The environment variables to which the notebook is sensitive
+and the [volatile files][core-volatile] that it writes are declared in the same two ways,
+with the arguments `env` and `vol`.
+
 Declaring inputs in the notebook keeps the information next to the code that uses it,
 but it is only known to StepUp once the notebook runs.
 When such an input is the output of a step that has not finished yet,
@@ -308,3 +312,4 @@ sn-convert-jupyter analysis.ipynb analysis-small.ipynb \
 [core-optional]: https://reproducible-reporting.github.io/stepup-core/advanced_topics/optional_steps/
 [core-path-filter]: https://reproducible-reporting.github.io/stepup-core/reference/configuration/#stepup-core-module-environment-variables
 [core-step-info]: https://reproducible-reporting.github.io/stepup-core/advanced_topics/step_info/
+[core-volatile]: https://reproducible-reporting.github.io/stepup-core/advanced_topics/volatile_outputs/
