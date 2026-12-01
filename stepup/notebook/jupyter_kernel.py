@@ -33,7 +33,7 @@ class NativeKernelSpecManager(KernelSpecManager):
     as in the kernelspec installed by `ipykernel install --frozen_modules`.
     Without it, the debugger in the kernel may print a warning about frozen modules
     on standard error when the kernel starts.
-    This was observed with ipykernel 6.20.1 and debugpy 1.8 on Python 3.11.
+    This was observed with debugpy 1.8.22 on Python 3.11.
     """
 
     def find_kernel_specs(self) -> dict[str, str]:

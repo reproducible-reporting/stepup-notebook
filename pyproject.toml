@@ -59,7 +59,9 @@ dynamic = ["version"]
 # Each notebook ecosystem is an extra,
 # so that users only install the ecosystems they use.
 jupyter = [
-    "ipykernel>=6.20.1",
+    # Older versions of ipykernel.kernelspec import debugpy,
+    # which prints a warning about frozen modules in the process that launches the kernel.
+    "ipykernel>=6.29.3",
     "ipython>=8.0",
     "jupyter-client>=8.0.3",
     "jupytext>=1.17.0",
