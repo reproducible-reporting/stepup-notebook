@@ -21,7 +21,7 @@ from stepup.core.exceptions import (
     UsageError,
 )
 from stepup.core.extapi import child_env
-from stepup.core.path import Path, check_suffix, lower_suffix
+from stepup.core.path import Path, StrPath, check_suffix, lower_suffix, to_slash
 from stepup.core.stepinfo import StepInfo, dump_step_info
 from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
 from stepup.notebook.env_vars import parse_timeout
@@ -72,7 +72,7 @@ def main(argv: Sequence[str] | None = None):
         # A failed notebook is still written up to the failing cell,
         # so that the error can be inspected in the context of the preceding results.
         try:
-            kernel_info = execute_notebook(notebook, Path(args.notebook).parent.normpath(), timeout)
+            kernel_info = execute_notebook(notebook, args.notebook.parent.normpath(), timeout)
         except CellExecutionError:
             write_output(notebook, args.notebook, to, args.path_out)
             raise
@@ -269,7 +269,7 @@ def describe_kernel_error(content: dict) -> str:
     return f"{content.get('ename', content['status'])}: {content.get('evalue', '')}"
 
 
-def write_step_info(path_step_info: str, kernel_info: StepInfo | None):
+def write_step_info(path_step_info: StrPath, kernel_info: StepInfo | None):
     """Write all inputs and outputs of the current step to a step info file.
 
     The file lists the dependencies declared when the step was defined,
@@ -303,7 +303,7 @@ def clear_outputs(notebook: NotebookNode):
             cell.execution_count = None
 
 
-def write_output(notebook: NotebookNode, path_nb: str, to: str, path_out: str):
+def write_output(notebook: NotebookNode, path_nb: Path, to: str, path_out: Path):
     """Convert a notebook and write the result to a file.
 
     Formats that refer to figures instead of embedding them, such as Markdown and LaTeX,
@@ -326,13 +326,11 @@ def write_output(notebook: NotebookNode, path_nb: str, to: str, path_out: str):
     exporter = exporters.get_exporter(to)()
     # The modification date of the notebook, which `from_filename` also sets, is left out,
     # because it would make the output depend on the file system.
-    nb = Path(path_nb)
-    out = Path(path_out)
     # The format is part of the directory name, so that converting one notebook
     # to several formats in the same directory gives no conflicting outputs.
     resources = {
-        "metadata": {"name": nb.stem, "path": nb.parent.normpath()},
-        "output_files_dir": out.name.replace(".", "_") + "_files",
+        "metadata": {"name": path_nb.stem, "path": path_nb.parent.normpath()},
+        "output_files_dir": path_out.name.replace(".", "_") + "_files",
     }
     # The LaTeX template prints the build date below the title,
     # unless the notebook metadata sets a date, which may be empty.
@@ -340,7 +338,7 @@ def write_output(notebook: NotebookNode, path_nb: str, to: str, path_out: str):
         notebook = copy.deepcopy(notebook)
         notebook.metadata.date = ""
     body, resources = exporter.from_notebook_node(notebook, resources=resources)
-    dir_out = out.parent.normpath()
+    dir_out = path_out.parent.normpath()
     dir_out.makedirs_p()
     # Exporters of binary formats, such as PDF, return bytes instead of a string.
     if isinstance(body, bytes):
@@ -372,11 +370,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         prog="sn-convert-jupyter",
         description="Convert a Jupyter notebook, optionally after executing its cells.",
     )
-    parser.add_argument("notebook", help="The input Jupyter notebook (.ipynb).")
+    parser.add_argument("notebook", type=Path, help="The input Jupyter notebook (.ipynb).")
     parser.add_argument(
         "dest",
         nargs="?",
         default=None,
+        type=to_slash,
         help="Output destination: omitted, a directory (with a trailing slash) or a file. "
         "The output is an HTML file, unless the destination is a file with extension "
         f"{', '.join(ext for ext in FORMATS if ext != '.html')}, "
@@ -405,6 +404,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--step-info",
         metavar="PATH",
+        type=Path,
         help="Write all inputs and outputs of the step to this file, "
         "including those amended by the notebook. "
         "Only possible in a step of StepUp.",
