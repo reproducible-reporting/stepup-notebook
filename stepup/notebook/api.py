@@ -90,7 +90,7 @@ def convert_jupyter(
         the new cell is inserted at the top of the notebook and a warning is printed.
         Only allowed when `execute` is `True`.
     path_info
-        A JSON file to which all inputs and outputs of the step are written
+        A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It includes the dependencies amended by the notebook,
         the local modules imported by the notebook,

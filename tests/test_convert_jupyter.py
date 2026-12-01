@@ -22,7 +22,7 @@ from stepup.core.exceptions import (
     UsageError,
 )
 from stepup.core.path import Path
-from stepup.core.stepinfo import StepInfo, load_step_info
+from stepup.core.stepinfo import StepInfo
 from stepup.notebook.arguments import load_parameters
 from stepup.notebook.convert_jupyter import (
     NO_TIMEOUT_TAG,
@@ -34,7 +34,6 @@ from stepup.notebook.convert_jupyter import (
     parse_args,
     parse_kernel_reply,
     resolve_timeout,
-    write_step_info,
 )
 
 
@@ -278,53 +277,6 @@ def test_parse_kernel_reply_no_json():
     content = make_kernel_reply({"status": "ok", "data": {"text/plain": "<JSON object>"}})
     with pytest.raises(ReportedError, match="application/json"):
         parse_kernel_reply(content)
-
-
-@pytest.fixture
-def step_info_context(path_tmp: Path, monkeypatch) -> StepInfo:
-    """Mimic a step in `path_tmp` that declared a notebook in `sub/` and a step info file.
-
-    Returns
-    -------
-    declared
-        The step info that `get_info()` returns in `sn-convert-jupyter`.
-    """
-    monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
-    monkeypatch.chdir(path_tmp)
-    declared = StepInfo(
-        "sn-convert-jupyter sub/demo.ipynb sub/demo.md --info info.json",
-        inp=["sub/demo.ipynb"],
-        out=["sub/demo.md", "info.json"],
-    )
-    amended = StepInfo(out=["sub/demo_md_files/output_0_0.png"])
-    monkeypatch.setattr("stepup.notebook.convert_jupyter.get_info", lambda: declared)
-    monkeypatch.setattr("stepup.notebook.convert_jupyter.get_amended_info", lambda: amended)
-    return declared
-
-
-def test_write_step_info(path_tmp: Path, step_info_context: StepInfo):
-    kernel_info = StepInfo(
-        inp=["data.txt", "./helper.py", "../sub/data.txt"],
-        env=["STEPUP_PATH_FILTER"],
-        out=["result.txt"],
-        abs_workdir=path_tmp / "sub",
-    )
-    write_step_info("./info.json", kernel_info)
-    assert load_step_info(path_tmp / "info.json") == StepInfo(
-        step_info_context.command,
-        inp=["sub/data.txt", "sub/demo.ipynb", "sub/helper.py"],
-        env=["STEPUP_PATH_FILTER"],
-        out=["sub/demo.md", "sub/demo_md_files/output_0_0.png", "sub/result.txt"],
-    )
-
-
-def test_write_step_info_without_kernel(path_tmp: Path, step_info_context: StepInfo):
-    write_step_info("info.json", None)
-    assert load_step_info(path_tmp / "info.json") == StepInfo(
-        step_info_context.command,
-        inp=["sub/demo.ipynb"],
-        out=["sub/demo.md", "sub/demo_md_files/output_0_0.png"],
-    )
 
 
 @needs_jupyter

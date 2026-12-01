@@ -177,7 +177,7 @@ in the documentation of StepUp Core.
 
 ## Step Info File
 
-With the `path_info` argument, the step writes all its inputs and outputs to a JSON file,
+With the `path_info` argument, the step writes its dependencies to a JSON file,
 which other steps or tools can read, e.g. to archive the inputs of a notebook:
 
 ```python
@@ -194,6 +194,7 @@ It contains the inputs and outputs given in `plan.py`, those amended in the note
 the local modules imported by the notebook,
 and the figures written to separate files for the [Markdown and LaTeX formats](#output-formats).
 The step info file is an output of the step, but it does not list itself.
+Volatile files are not listed either, because their contents are not reproducible.
 It is only written when the step succeeds.
 
 Dependencies amended by a process that the notebook starts,

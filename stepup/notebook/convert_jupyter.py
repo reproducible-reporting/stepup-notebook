@@ -10,7 +10,7 @@ from collections.abc import Sequence
 
 # StepUp is imported before the optional Jupyter packages,
 # so that StepUp's short traceback is in place when one of them is missing.
-from stepup.core.api import amend, get_amended_info, get_info, get_job_i
+from stepup.core.api import amend
 from stepup.core.cattrs import json_converter
 from stepup.core.exceptions import (
     InputNotFoundError,
@@ -19,9 +19,15 @@ from stepup.core.exceptions import (
     StepUpError,
     UsageError,
 )
-from stepup.core.extapi import child_env, console_script, convert_env_var
-from stepup.core.path import Path, StrPath, check_extension, lower_extension, to_slash
-from stepup.core.stepinfo import StepInfo, dump_step_info
+from stepup.core.extapi import (
+    check_in_step,
+    child_env,
+    console_script,
+    convert_env_var,
+    write_step_info,
+)
+from stepup.core.path import Path, check_extension, lower_extension, to_slash
+from stepup.core.stepinfo import StepInfo
 from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
 from stepup.notebook.env_vars import parse_timeout
 
@@ -54,11 +60,8 @@ KERNEL_QUERY_EXPRESSION = "_stepup_finish()"
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sn-convert-jupyter` console script."""
     args = parse_args(argv)
-    # Outside a step, the dependencies declared in the plan are unknown,
-    # so a step info file would be incomplete.
-    # This is checked before the notebook is executed, which may take long.
-    if args.info is not None and get_job_i() < 0:
-        raise ReportedError("--info can only be used in a step of StepUp.")
+    if args.info is not None:
+        check_in_step("--info")
     to = FORMATS[lower_extension(args.path_out)]
 
     notebook = read(args.notebook, as_version=4)
@@ -90,7 +93,8 @@ def main(argv: Sequence[str] | None = None) -> None:
             ) from exc
     write_output(notebook, args.notebook, to, args.path_out)
     if args.info is not None:
-        write_step_info(args.info, kernel_info)
+        # The kernel reports the dependencies amended by the notebook itself.
+        write_step_info(args.info, *([] if kernel_info is None else [kernel_info]))
 
 
 def execute_notebook(notebook: NotebookNode, dir_nb: Path, timeout: int | None) -> StepInfo:
@@ -273,32 +277,6 @@ def describe_kernel_error(content: dict) -> str:
     return f"{content.get('ename', content['status'])}: {content.get('evalue', '')}"
 
 
-def write_step_info(path_info: StrPath, kernel_info: StepInfo | None):
-    """Write all inputs and outputs of the current step to a step info file.
-
-    The file lists the dependencies declared when the step was defined,
-    those amended by this tool, such as the extracted figures,
-    and those amended in the kernel, including the local modules imported by the notebook.
-    The step info file itself is not listed.
-
-    Parameters
-    ----------
-    path_info
-        The step info file, in the format of `dump_step_info()` of StepUp Core.
-    kernel_info
-        The dependencies amended in the kernel, or `None` if the notebook was not executed.
-    """
-    infos = [get_amended_info()]
-    if kernel_info is not None:
-        infos.append(kernel_info)
-    info = get_info().merge(*infos)
-    # This tool runs in the working directory of its step,
-    # so its arguments are relative to `info.workdir`, like the paths in `info`.
-    path_self = Path(path_info).normpath()
-    info.out = [path for path in info.out if path != path_self]
-    dump_step_info(path_info, info)
-
-
 def clear_outputs(notebook: NotebookNode):
     """Remove the outputs and execution counts of all code cells, in place."""
     for cell in notebook.cells:
@@ -410,8 +388,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--info",
         metavar="PATH",
         type=Path,
-        help="Write all inputs and outputs of the step to this file, "
-        "including those amended by the notebook. "
+        help="Write a step info file with the dependencies of the step, "
+        "including those amended by the notebook, useful for archiving. "
         "Only possible in a step of StepUp.",
     )
     args = parser.parse_args(argv)
