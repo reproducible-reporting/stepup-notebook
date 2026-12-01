@@ -396,7 +396,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         type=parse_timeout_option,
         help="The timeout in seconds for executing a single cell. "
         "0 disables the timeout. "
-        "The default is ${STEPUP_NOTEBOOK_CELL_TIMEOUT} or no timeout if the variable is unset. "
+        "The default is ${STEPUP_NOTEBOOK_CELL_TIMEOUT}, "
+        "or no timeout when the variable is not set. "
         f"Cells tagged {NO_TIMEOUT_TAG} never time out. "
         "Requires --execute.",
     )

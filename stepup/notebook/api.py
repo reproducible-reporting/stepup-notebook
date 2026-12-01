@@ -74,7 +74,8 @@ def convert_jupyter(
     timeout
         The timeout in seconds for the execution of a single cell.
         `0` disables the timeout.
-        Defaults to `${STEPUP_NOTEBOOK_CELL_TIMEOUT}` or no timeout if the variable is unset.
+        When `None`, `sn-convert-jupyter` uses `${STEPUP_NOTEBOOK_CELL_TIMEOUT}`,
+        or no timeout when the variable is not set.
         Changing `STEPUP_NOTEBOOK_CELL_TIMEOUT` does not cause notebooks to be executed again.
         Cells tagged `stepup-no-timeout` never time out.
         Only allowed when `execute` is `True`.
