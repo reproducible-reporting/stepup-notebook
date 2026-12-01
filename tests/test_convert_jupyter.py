@@ -186,7 +186,9 @@ def test_parse_args_dest_existing_dir_without_slash(
     with pytest.raises(SystemExit) as excinfo:
         parse_args(["demo.ipynb", "outdir"])
     assert excinfo.value.code == 2
-    message = "The destination 'outdir' is a directory. Use 'outdir/' to write 'outdir/demo.html'."
+    message = (
+        "`dest` must end with / for a directory, got outdir. Use outdir/ to write outdir/demo.html."
+    )
     assert message in capsys.readouterr().err
 
 
