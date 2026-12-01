@@ -5,7 +5,6 @@
 import argparse
 import asyncio
 import copy
-import os
 import sys
 from collections.abc import Sequence
 
@@ -14,14 +13,13 @@ from collections.abc import Sequence
 from stepup.core.api import amend, get_amended_info, get_info, get_job_i
 from stepup.core.cattrs import json_converter
 from stepup.core.exceptions import (
-    ConfigError,
     InputNotFoundError,
     PathError,
     ReportedError,
     StepUpError,
     UsageError,
 )
-from stepup.core.extapi import child_env, console_script
+from stepup.core.extapi import child_env, console_script, convert_env_var
 from stepup.core.path import Path, StrPath, check_suffix, lower_suffix, to_slash
 from stepup.core.stepinfo import StepInfo, dump_step_info
 from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
@@ -497,13 +495,9 @@ def resolve_timeout(timeout: int | None) -> int | None:
         When the option is not given and the environment variable is invalid.
     """
     if timeout is None:
-        # Not read with getenv from StepUp Core, which would make it a step dependency.
-        # A timeout never changes the result of a successful run,
+        # Not a step dependency, because a timeout never changes the result of a successful run,
         # so changing it should not cause notebooks to be executed again.
-        try:
-            return parse_timeout(os.environ.get("STEPUP_NOTEBOOK_CELL_TIMEOUT", ""))
-        except ConfigError as exc:
-            raise ConfigError(f"Invalid value of STEPUP_NOTEBOOK_CELL_TIMEOUT: {exc}") from exc
+        return convert_env_var("STEPUP_NOTEBOOK_CELL_TIMEOUT", "", parse_timeout, do_amend=False)
     return None if timeout == 0 else timeout
 
 
