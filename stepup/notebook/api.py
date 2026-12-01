@@ -56,21 +56,26 @@ def convert_jupyter(
         See [Output Formats](usage.md#output-formats) for a description of each format.
     inp
         One or more input files used by the notebook.
-        You can also declare inputs with `amend(inp=...)` in the notebook,
-        but specifying them here will make the scheduling more efficient.
+        Relative paths are interpreted relative to the current working directory,
+        like `path_nb`, not relative to the directory of the notebook.
+        The notebook can also declare inputs with `amend(inp=...)`,
+        but declaring them here makes the scheduling more efficient.
+        See `stepup.core.api.step()` for details.
     env
         One or more environment variables to which the notebook is sensitive.
-        When one of them changes, the step is executed again.
-        You can also declare them with `amend(env=...)` in the notebook.
+        The notebook can also declare them with `amend(env=...)`.
         See `stepup.core.api.step()` for details.
     out
         One or more output files produced by the notebook.
-        You can also declare outputs with `amend(out=...)` in the notebook,
-        but you can specify them here if you want to make the notebook execution optional,
-        i.e. dependent on whether the outputs are used in other steps.
+        Relative paths are interpreted as for `inp`.
+        The notebook can also declare outputs with `amend(out=...)`,
+        but declaring them here is needed to make the step optional,
+        because it then only runs when other steps use these outputs.
+        See `stepup.core.api.step()` for details.
     vol
         One or more volatile files produced by the notebook.
-        You can also declare them with `amend(vol=...)` in the notebook.
+        Relative paths are interpreted as for `inp`.
+        The notebook can also declare them with `amend(vol=...)`.
         See `stepup.core.api.step()` for details.
     execute
         When `True`, the notebook is executed before conversion.
