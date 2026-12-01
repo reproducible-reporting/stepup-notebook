@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Checks and conversions of the arguments of a notebook conversion.
+"""Checks and encodings of arguments, shared by the API function and the console script.
 
 This module does not import the optional Jupyter packages,
 so that the checks also run when a plan is executed without them.
