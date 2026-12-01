@@ -3,6 +3,7 @@
 """Unit tests for stepup.notebook.api."""
 
 import pathlib
+from typing import Any
 
 import pytest
 
@@ -14,6 +15,14 @@ from stepup.notebook.api import convert_jupyter
 @pytest.fixture
 def run_calls(monkeypatch) -> list[RunCall]:
     return record_run(monkeypatch, "stepup.notebook.api")
+
+
+@pytest.fixture
+def amend_calls(monkeypatch) -> list[dict[str, Any]]:
+    """Record the calls of `amend()`, through which `subs_env_vars()` declares variables."""
+    calls = []
+    monkeypatch.setattr("stepup.core.api.amend", lambda **kwargs: calls.append(kwargs))
+    return calls
 
 
 def test_convert_jupyter_default(run_calls: list[RunCall]):
@@ -141,3 +150,41 @@ def test_convert_jupyter_step_info(run_calls: list[RunCall]):
         "sn-convert-jupyter demo.ipynb demo.html --execute --step-info='info dir/demo.json'"
     )
     assert call.kwargs["out"] == ["demo.html", "plot.png", "info dir/demo.json"]
+
+
+@pytest.mark.parametrize(
+    ("path_nb", "dest", "path_step_info", "path_out", "env"),
+    [
+        ("${NB}", None, None, "nb/demo.html", {"NB"}),
+        ("nb/demo.ipynb", "${OUT}", None, "dist/demo.html", {"OUT"}),
+        ("nb/demo.ipynb", "${MD}", None, "dist/demo.md", {"MD"}),
+        ("nb/demo.ipynb", None, "${INFO}", "nb/demo.html", {"INFO"}),
+        ("${NB}", "${OUT}", "${INFO}", "dist/demo.html", {"NB", "OUT", "INFO"}),
+    ],
+)
+def test_convert_jupyter_env_vars(
+    run_calls: list[RunCall],
+    amend_calls,
+    monkeypatch,
+    path_nb: str,
+    dest: str | None,
+    path_step_info: str | None,
+    path_out: str,
+    env: set[str],
+):
+    """The variables are substituted before the extensions are checked and the output is derived."""
+    monkeypatch.setenv("NB", "nb/demo.ipynb")
+    monkeypatch.setenv("OUT", "dist/")
+    monkeypatch.setenv("MD", "dist/demo.md")
+    monkeypatch.setenv("INFO", "info/demo.json")
+    convert_jupyter(path_nb, dest, path_step_info=path_step_info, execute=True)
+    (call,) = run_calls
+    command = f"sn-convert-jupyter nb/demo.ipynb {path_out} --execute"
+    paths_out = [path_out]
+    if path_step_info is not None:
+        command += " --step-info=info/demo.json"
+        paths_out.append("info/demo.json")
+    assert call.command == command
+    assert call.kwargs["inp"] == ["nb/demo.ipynb"]
+    assert call.kwargs["out"] == paths_out
+    assert amend_calls == [{"env": env}]

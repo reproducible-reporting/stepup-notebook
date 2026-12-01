@@ -119,6 +119,13 @@ def convert_jupyter(
         or when `dest` has an unsupported extension.
     StepUpError
         When `parameters` or `timeout` is invalid, or given without `execute=True`.
+
+    Notes
+    -----
+    Environment variables in `path_nb`, `dest` and `path_step_info` are substituted immediately,
+    and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
+    These substitutions are based on the state of `os.environ` in the calling script,
+    at the time this function is called, not when the step is executed.
     """
     if not execute:
         if parameters is not None:
