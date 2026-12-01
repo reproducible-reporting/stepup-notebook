@@ -1,9 +1,10 @@
 ---
 description: >-
-  How to convert a Jupyter notebook in a StepUp workflow with convert_jupyter(),
-  to HTML or another format, with or without executing it, pass parameters,
+  How to execute a Jupyter notebook in a StepUp workflow with execute_jupyter(),
+  convert it to HTML or another format, pass parameters,
   declare its inputs and outputs, write them to a step info file,
-  limit the run time of its cells, and run sn-convert-jupyter from the command line.
+  limit the run time of its cells, convert a notebook without executing it,
+  and run the steps from the command line.
 render_macros: true
 ---
 
@@ -14,10 +15,13 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 
 # Usage
 
-All features of StepUp Notebook are available through one function,
-[`convert_jupyter()`][stepup.notebook.api.convert_jupyter],
-which you call in `plan.py` to add a step that converts a notebook,
-optionally after executing it.
+StepUp Notebook has two functions that you call in `plan.py` to add a step:
+
+- [`execute_jupyter()`][stepup.notebook.api.execute_jupyter]
+  executes a notebook and converts the result, by default to HTML.
+- [`convert_jupyter()`][stepup.notebook.api.convert_jupyter]
+  converts a notebook with the outputs stored in it, without executing it.
+
 This page covers the common cases.
 The [reference page](stepup.notebook.api.md) documents all arguments.
 
@@ -28,14 +32,12 @@ The following `plan.py` executes `analysis.ipynb` and converts the result to `an
 ```python
 #!/usr/bin/env python3
 from stepup.core.api import static
-from stepup.notebook.api import convert_jupyter
+from stepup.notebook.api import execute_jupyter
 
 static("analysis.ipynb")
-convert_jupyter("analysis.ipynb", execute=True)
+execute_jupyter("analysis.ipynb")
 ```
 
-Without `execute=True`, the notebook is converted with the outputs stored in it,
-see [Converting a Notebook with Its Stored Outputs](#converting-a-notebook-with-its-stored-outputs).
 The notebook is a static file in this example,
 but it may also be the output of another step.
 StepUp executes the notebook again when the notebook itself or one of its inputs has changed,
@@ -80,21 +82,18 @@ give a destination with the extension `.ipynb`:
 ```python
 #!/usr/bin/env python3
 from stepup.core.api import static
-from stepup.notebook.api import convert_jupyter
+from stepup.notebook.api import execute_jupyter
 
 static("analysis.ipynb", "small.csv")
-convert_jupyter(
+execute_jupyter(
     "analysis.ipynb",
     "analysis-small.ipynb",
     inp="small.csv",
-    execute=True,
     parameters={"n_samples": 100, "dataset": "small.csv"},
 )
 ```
 
-Parameters can only be given together with `execute=True`,
-because the outputs stored in the notebook were computed with other parameters.
-They are inserted in a new cell right after the cell tagged `parameters`,
+The parameters are inserted in a new cell right after the cell tagged `parameters`,
 so they override its default values.
 The keys of the dictionary must be valid Python identifiers and not keywords,
 and the values must be JSON-serializable, e.g. numbers, booleans, `None`, strings,
@@ -122,12 +121,7 @@ There are two ways to declare them, which can be combined.
 The first is to list them in `plan.py` with the `inp` and `out` arguments:
 
 ```python
-convert_jupyter(
-    "analysis.ipynb",
-    inp="data.csv",
-    out=["plot.png", "table.txt"],
-    execute=True,
-)
+execute_jupyter("analysis.ipynb", inp="data.csv", out=["plot.png", "table.txt"])
 ```
 
 The second is to declare them inside the notebook with
@@ -141,7 +135,7 @@ amend(inp="data.csv", out="plot.png")
 ```
 
 The paths passed to `amend()` are relative to the directory of the notebook,
-whereas those passed to `convert_jupyter()` are relative to the directory of `plan.py`.
+whereas those passed to `execute_jupyter()` are relative to the directory of `plan.py`.
 
 The environment variables to which the notebook is sensitive
 and the [volatile files][core-volatile] that it writes are declared in the same two ways,
@@ -160,7 +154,7 @@ before the notebook has been executed,
 and in particular when the notebook is an [optional step][core-optional]:
 
 ```python
-convert_jupyter("analysis.ipynb", out="plot.png", execute=True, optional=True)
+execute_jupyter("analysis.ipynb", out="plot.png", optional=True)
 ```
 
 An optional step is only executed when another step needs one of its outputs,
@@ -182,11 +176,7 @@ With the `path_info` argument, the step writes its dependencies to a JSON file,
 which other steps or tools can read, e.g. to archive the inputs of a notebook:
 
 ```python
-convert_jupyter(
-    "sub/analysis.ipynb",
-    path_info="analysis-info.json",
-    execute=True,
-)
+execute_jupyter("sub/analysis.ipynb", path_info="analysis-info.json")
 ```
 
 The file has the format of [`StepInfo` objects][core-step-info] of StepUp Core,
@@ -205,11 +195,10 @@ unless the notebook amends them as well.
 ## Timeouts
 
 By default, the cells of a notebook have no time limit.
-You can set a limit in seconds for each cell with the `timeout` argument,
-which is only used together with `execute=True`:
+You can set a limit in seconds for each cell with the `timeout` argument:
 
 ```python
-convert_jupyter("analysis.ipynb", execute=True, timeout=600)
+execute_jupyter("analysis.ipynb", timeout=600)
 ```
 
 When the argument is not given,
@@ -252,7 +241,7 @@ Jupytext detects the format of a text file automatically:
 | `.md` | [Markdown][jupytext-markdown] | ` ```python ` |
 | `.md` | [MyST Markdown][jupytext-markdown] | ` ```{code-cell} ` |
 
-A text file stores no outputs, so it is normally converted with `execute=True`.
+A text file stores no outputs, so it is normally executed with `execute_jupyter()`.
 Cell metadata, such as the tag `parameters`, is written next to the cell marker,
 e.g. `# %% tags=["parameters"]` in the percent format.
 The following `plan.py` executes a percent script with parameters
@@ -261,10 +250,10 @@ and saves the result as a Jupyter notebook with the outputs of its cells:
 ```python
 #!/usr/bin/env python3
 from stepup.core.api import static
-from stepup.notebook.api import convert_jupyter
+from stepup.notebook.api import execute_jupyter
 
 static("analysis.py")
-convert_jupyter("analysis.py", "analysis.ipynb", execute=True, parameters={"n_samples": 100})
+execute_jupyter("analysis.py", "analysis.ipynb", parameters={"n_samples": 100})
 ```
 
 Jupytext also reads a script exported by nbconvert, with cells marked by `# In[ ]:`,
@@ -285,6 +274,9 @@ When `dest` is `None` or a directory, the output is an HTML file.
 | `.md` | Markdown |
 | `.tex` | LaTeX |
 | `.pdf` | PDF, made with XeLaTeX. |
+
+A script cannot store the outputs of the cells,
+so `execute_jupyter()` rejects the extension `.py`.
 
 The HTML, notebook and PDF formats are self-contained:
 figures in the outputs of the cells are embedded in the file.
@@ -312,33 +304,55 @@ To show a date, set it in the notebook metadata, e.g. `"date": "1 April 2024"`.
 
 ## Converting a Notebook with Its Stored Outputs
 
-By default, `convert_jupyter()` does not execute the notebook,
+`convert_jupyter()` does not execute the notebook,
 and converts it with the outputs stored in it:
 
 ```python
+#!/usr/bin/env python3
+from stepup.core.api import static
+from stepup.notebook.api import convert_jupyter
+
+static("analysis.ipynb")
 convert_jupyter("analysis.ipynb", "analysis.md")
 ```
 
 This is useful when the notebook already contains the outputs you want to show,
 e.g. because computing them takes too long to repeat in every build.
 StepUp then converts the notebook again only when the notebook itself changes.
+Because no cell is executed, `convert_jupyter()` has no arguments for inputs, outputs,
+parameters or timeouts.
+It also converts a notebook to a script in the percent format,
+e.g. to review the changes of a notebook as plain text.
+The input of `convert_jupyter()` may be the output of `execute_jupyter()`,
+to show the results of one execution in several formats:
+
+```python
+execute_jupyter("analysis.ipynb", "analysis-out.ipynb")
+convert_jupyter("analysis-out.ipynb", "analysis-out.md")
+```
 
 ## Command-Line Interface
 
-The step that `convert_jupyter()` adds runs the command `sn-convert-jupyter`,
+The steps that `execute_jupyter()` and `convert_jupyter()` add
+run the commands `sn-execute-jupyter` and `sn-convert-jupyter`,
 which you can also run yourself, e.g. to reproduce a failing step outside StepUp.
-Its `--help` output is:
+The `--help` output of `sn-execute-jupyter` is:
 
 ```text
-{{ help_output("sn-convert-jupyter") }}
+{{ help_output("sn-execute-jupyter") }}
 ```
 
 For example, the following command executes `analysis.ipynb` with fewer samples
 and writes the result to `analysis-small.ipynb`:
 
 ```bash
-sn-convert-jupyter analysis.ipynb analysis-small.ipynb \
-  --execute --parameters='{"n_samples": 100}'
+sn-execute-jupyter analysis.ipynb analysis-small.ipynb --parameters='{"n_samples": 100}'
+```
+
+The `--help` output of `sn-convert-jupyter` is:
+
+```text
+{{ help_output("sn-convert-jupyter") }}
 ```
 
 [core-amend]: https://reproducible-reporting.github.io/stepup-core/reference/stepup.core.api/#stepup.core.api.amend

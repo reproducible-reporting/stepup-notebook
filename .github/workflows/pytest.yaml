@@ -109,7 +109,7 @@ jobs:
           pandoc --version
       - name: Install with the test dependencies
         # Without precompiled bytecode, the examples that start a Jupyter kernel compile it,
-        # which brought `convert_jupyter` close to its deadline on Windows,
+        # which brought `execute_jupyter` close to its deadline on Windows,
         # as observed in a Windows 11 VM with Python 3.14.
         timeout-minutes: 3
         env:

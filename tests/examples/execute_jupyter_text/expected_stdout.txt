@@ -1,0 +1,29 @@
+ STARTUP │ (Re)initialized boot script
+   PHASE │ build
+   START │ ./plan.py
+ SUCCESS │ ./plan.py
+   START │ sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+ SUCCESS │ sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+   START │ sn-convert-jupyter demo_out.ipynb demo_out.py
+ SUCCESS │ sn-convert-jupyter demo_out.ipynb demo_out.py
+   START │ sn-convert-jupyter demo_out.ipynb demo_out.md
+ SUCCESS │ sn-convert-jupyter demo_out.ipynb demo_out.md
+   START │ sn-execute-jupyter notes.md notes.html
+ SUCCESS │ sn-execute-jupyter notes.md notes.html
+DIRECTOR │ Ran 5 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ Wrote graph to current_graph.txt, current_graph_provenance.dot and current_graph_dependency.dot
+ DELETED │ demo_out.ipynb
+ DELETED │ notes.html
+   PHASE │ build
+   START │ sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+ SUCCESS │ sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+    SKIP │ sn-convert-jupyter demo_out.ipynb demo_out.py
+    SKIP │ sn-convert-jupyter demo_out.ipynb demo_out.md
+   START │ sn-execute-jupyter notes.md notes.html
+ SUCCESS │ sn-execute-jupyter notes.md notes.html
+DIRECTOR │ Ran 2 job(s).
+DIRECTOR │ Trying to remove 0 deletable file(s) and empty director(y|ies)
+   PHASE │ watch
+DIRECTOR │ See you!

@@ -1,24 +1,35 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Checks and encodings of arguments, shared by the API function and the console script.
+"""Checks and encodings of arguments, shared by the API functions and the console scripts.
 
 This module does not import the optional Jupyter packages,
 so that the checks also run when a plan is executed without them.
 """
 
+import argparse
 import json
 import keyword
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
-from stepup.core.exceptions import StepUpError
-from stepup.core.path import Path, StrPath, make_path_out
+from stepup.core.exceptions import PathError, StepUpError
+from stepup.core.path import (
+    Path,
+    StrPath,
+    check_extension,
+    lower_extension,
+    make_path_out,
+    to_slash,
+)
 
 __all__ = (
+    "EXECUTE_EXTENSIONS",
     "FORMATS",
     "NOTEBOOK_EXTENSIONS",
+    "check_notebook_args",
     "dump_parameters",
     "load_parameters",
+    "make_notebook_parser",
     "make_path_out_nb",
 )
 
@@ -46,10 +57,24 @@ The other formats are names of nbconvert exporters.
 """
 
 
+EXECUTE_EXTENSIONS = (".html", ".ipynb", ".md", ".tex", ".pdf")
+"""The extensions of the output formats that store the outputs of the cells.
+
+Only these formats are allowed for an executed notebook,
+because the other formats would discard the results of the execution.
+"""
+
+
+def _format_extensions(extensions: Sequence[str], quote: str = "") -> str:
+    """Join extensions as in `.a, .b or .c`, each surrounded by `quote`."""
+    items = [f"{quote}{extension}{quote}" for extension in extensions]
+    return f"{', '.join(items[:-1])} or {items[-1]}"
+
+
 def make_path_out_nb(
-    path_nb: StrPath, dest: StrPath | None, *, reject_existing_dir: bool = False
+    path_nb: StrPath, dest: StrPath | None, *, execute: bool, reject_existing_dir: bool = False
 ) -> Path:
-    """Derive the output file of a notebook conversion from its destination.
+    """Derive the output file of a notebook from its destination.
 
     Parameters
     ----------
@@ -58,6 +83,9 @@ def make_path_out_nb(
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         The output is an HTML file, unless `dest` is a file with an extension in `FORMATS`.
+    execute
+        When `True`, the notebook is executed,
+        so the extension of the output must be one of `EXECUTE_EXTENSIONS`.
     reject_existing_dir
         When `True`, reject a `dest` without a trailing slash that is an existing directory,
         see [`make_path_out()`][stepup.core.path.make_path_out].
@@ -74,7 +102,91 @@ def make_path_out_nb(
         or when `reject_existing_dir` is `True` and `dest` is an existing directory
         without a trailing slash.
     """
-    return make_path_out(path_nb, dest, ".html", FORMATS, reject_existing_dir=reject_existing_dir)
+    path_out = make_path_out(
+        path_nb, dest, ".html", FORMATS, reject_existing_dir=reject_existing_dir
+    )
+    if execute and lower_extension(path_out) not in EXECUTE_EXTENSIONS:
+        raise PathError(
+            f"`dest` must have the extension {_format_extensions(EXECUTE_EXTENSIONS, '`')} "
+            f"when the notebook is executed, got {path_out}, "
+            "because other formats cannot store the outputs of the cells. "
+            "Convert the notebook without executing it to get this format."
+        )
+    return path_out
+
+
+def make_notebook_parser(prog: str, description: str, *, execute: bool) -> argparse.ArgumentParser:
+    """Create a parser with the arguments `notebook`, `dest` and `--info`.
+
+    Parameters
+    ----------
+    prog
+        The name of the console script.
+    description
+        The description shown by `--help`.
+    execute
+        When `True`, the console script executes the notebook,
+        so `dest` is restricted to `EXECUTE_EXTENSIONS`.
+
+    Returns
+    -------
+    parser
+        The parser, to which the console script may add its own options.
+        Check the parsed arguments with `check_notebook_args`.
+    """
+    extensions = EXECUTE_EXTENSIONS if execute else tuple(FORMATS)
+    parser = argparse.ArgumentParser(prog=prog, description=description)
+    parser.add_argument(
+        "notebook",
+        type=Path,
+        help="The input notebook: a Jupyter notebook (.ipynb), "
+        "or a text file (.md or .py) in a format of Jupytext, which is detected automatically.",
+    )
+    parser.add_argument(
+        "dest",
+        nargs="?",
+        default=None,
+        type=to_slash,
+        help="Output destination: omitted, a directory with a trailing slash, or a file. "
+        "When omitted, the output is written next to the notebook, with the extension .html. "
+        "When it is a directory, the output has the name of the notebook, "
+        "with the extension .html. "
+        f"A file must have the extension {_format_extensions(extensions)}, "
+        "which selects the output format.",
+    )
+    parser.add_argument(
+        "--info",
+        metavar="PATH",
+        type=Path,
+        help="Write a step info file with the dependencies of the step, useful for archiving. "
+        "Only possible in a step of StepUp.",
+    )
+    return parser
+
+
+def check_notebook_args(
+    parser: argparse.ArgumentParser, args: argparse.Namespace, *, execute: bool
+):
+    """Check the arguments added by `make_notebook_parser` and derive the output file.
+
+    Parameters
+    ----------
+    parser
+        The parser, through which an invalid argument is reported as a usage error.
+    args
+        The parsed arguments, to which the output file is added as `path_out`.
+    execute
+        The same value as given to `make_notebook_parser`.
+    """
+    try:
+        check_extension(args.notebook, NOTEBOOK_EXTENSIONS, "notebook")
+        args.path_out = make_path_out_nb(
+            args.notebook, args.dest, execute=execute, reject_existing_dir=True
+        )
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
+    except StepUpError as exc:
+        parser.error(str(exc))
 
 
 def _check_parameter_names(names: Collection[Any], name: str):

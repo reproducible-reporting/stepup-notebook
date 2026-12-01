@@ -21,50 +21,65 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ### Added
 
-- `convert_jupyter()` has the arguments `env` and `vol`, with the same meaning as in `step()`,
+- `execute_jupyter()` in `stepup.notebook.api` and the command `sn-execute-jupyter`
+  execute a notebook and convert the result, by default to HTML.
+  They take over the execution from `convert_jupyter()` and `sn-convert-jupyter`,
+  see the breaking change below.
+- `execute_jupyter()` has the arguments `env` and `vol`, with the same meaning as in `step()`,
   for the environment variables and volatile files of a notebook.
-- `convert_jupyter()` and `sn-convert-jupyter` accept a notebook in a text format of Jupytext,
+- `execute_jupyter()`, `convert_jupyter()` and their commands
+  accept a notebook in a text format of Jupytext,
   i.e. a `.py` file in the percent or light format, or a `.md` file in Markdown or MyST.
   The `jupyter` extra installs Jupytext for this purpose.
 - A notebook without a kernelspec in its metadata gets the kernelspec of `python3`
-  in an output notebook, the kernel with which `convert_jupyter()` executes notebooks.
+  in an output notebook, the kernel with which `execute_jupyter()` executes notebooks.
 
 ### Changed
 
-- `convert_jupyter()` and `sn-convert-jupyter` no longer execute a notebook by default.
-  Pass `execute=True` to `convert_jupyter()`, or `--execute` to `sn-convert-jupyter`.
+- **Breaking:** `convert_jupyter()` and `sn-convert-jupyter` no longer execute a notebook.
+  They convert it with the outputs stored in it.
+  A plan that relied on the default `execute=True` of `convert_jupyter()`
+  must call `execute_jupyter()` instead, which takes the same arguments without `execute`.
+  `convert_jupyter()` only keeps the arguments `path_nb`, `dest`, `path_info`, `optional`,
+  `resources` and `duration`,
+  because a notebook that is not executed cannot read or write other files.
+  The option `--execute` of `sn-convert-jupyter` is replaced by the command `sn-execute-jupyter`,
+  which has the options `--timeout` and `--parameters`.
+- `execute_jupyter()` and `sn-execute-jupyter` reject an output file with the extension `.py`,
+  because a script cannot store the outputs of the executed cells.
 - The `step_info` argument of `convert_jupyter()` is renamed to `path_info`,
-  and the option `--step-info` of `sn-convert-jupyter` to `--info`.
-- `convert_jupyter()` raises a `StepUpError` for invalid `parameters` or `timeout`,
+  and the option `--step-info` of `sn-convert-jupyter` to `--info`,
+  with the same names in `execute_jupyter()` and `sn-execute-jupyter`.
+- `execute_jupyter()` raises a `StepUpError` for invalid `parameters` or `timeout`,
   and a `PathError` for a notebook with an unsupported extension,
   instead of a `ValueError` or `TypeError`.
   Both are subclasses of `ValueError`.
-- `convert_jupyter()` and `sn-convert-jupyter` reject `parameters` without `execute=True`,
-  instead of inserting the parameters in a notebook that is not executed.
-  A `timeout` without `execute=True` is still ignored, and it is left out of the command.
-- `convert_jupyter()` accepts any mapping as `parameters`, not only a `dict`.
+- `execute_jupyter()` accepts any mapping as `parameters`, not only a `dict`.
 - The output format `.py` is a script in the percent format of Jupytext,
   which can again be used as an input notebook,
   instead of the script with `# In[ ]:` markers that nbconvert writes.
-- The command line of `sn-convert-jupyter` resembles the arguments of `convert_jupyter()`.
-  It has the form `sn-convert-jupyter notebook [dest]`,
-  where the optional `dest` has the same meaning as in `convert_jupyter()`,
+- The command lines of `sn-convert-jupyter` and `sn-execute-jupyter`
+  resemble the arguments of `convert_jupyter()` and `execute_jupyter()`.
+  They have the form `sn-convert-jupyter notebook [dest]`,
+  where the optional `dest` has the same meaning as in the API functions,
   so that the extension of the output file selects the format.
   The option `--to` is removed.
-- `sn-convert-jupyter` reports invalid arguments as a usage error, without a traceback.
-  The message names the option, e.g. ``sn-convert-jupyter: error: `--timeout` must be ...``,
-  instead of the argument of `convert_jupyter()`.
+- `sn-convert-jupyter` and `sn-execute-jupyter` report invalid arguments as a usage error,
+  without a traceback.
+  The message names the option, e.g. ``sn-execute-jupyter: error: `--timeout` must be ...``,
+  instead of the argument of `execute_jupyter()`.
   This includes a destination without a trailing slash that is an existing directory,
   for which the error suggests the destination with the slash,
   instead of reporting a wrong extension.
-- `sn-convert-jupyter --info` fails before executing the notebook
+- `sn-execute-jupyter --info` fails before executing the notebook
   when it does not run in a step of StepUp.
-- `sn-convert-jupyter` reports a notebook that does not exist
+- `sn-convert-jupyter` and `sn-execute-jupyter` report a notebook that does not exist
   as ``sn-convert-jupyter: error: `notebook` must be an existing file, got demo.ipynb.``,
   instead of a `FileNotFoundError` with a traceback.
   The check is done by `check_input_file()` of StepUp Core.
-- `sn-convert-jupyter` reports an error that can be fixed without changing its code
-  as `sn-convert-jupyter: error: <message>` with exit status `1`, without a traceback,
+- `sn-convert-jupyter` and `sn-execute-jupyter` report an error
+  that can be fixed without changing their code
+  as `sn-execute-jupyter: error: <message>` with exit status `1`, without a traceback,
   both in a step and when it is run by hand.
   This covers a cell that raises an exception or exceeds its timeout,
   an invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT`, `--info` outside a step,
@@ -72,17 +87,17 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   The message of a failing cell shows its source and its traceback in the kernel.
   The message of a cell that exceeds its timeout names the ways to change the timeout:
   the `timeout` argument, the `--timeout` option and `STEPUP_NOTEBOOK_CELL_TIMEOUT`.
-  With `STEPUP_DEBUG` set, the traceback of `sn-convert-jupyter` is shown instead.
+  With `STEPUP_DEBUG` set, the traceback of the command is shown instead.
 - An invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT` raises a `ConfigError` instead of a `StepUpError`.
-- `convert_jupyter()` and `sn-convert-jupyter` recognize the extensions of the notebook
+- The API functions and the commands recognize the extensions of the notebook
   and of the output file in any case, e.g. `Demo.IPYNB` and `out.MD`.
 - The error message for a notebook without the extension `.ipynb`
-  names the argument of `convert_jupyter()` or `sn-convert-jupyter`,
+  names the argument of the API function or the command,
   and is worded as in StepUp Core.
 - The step info file of `path_info` no longer lists volatile files,
   as in StepUp Report, because their contents are not reproducible.
   It is written by `write_step_info()` of StepUp Core.
-- **Breaking:** `convert_jupyter()` and `sn-convert-jupyter` reject a step info file
+- **Breaking:** The API functions and the commands reject a step info file
   in `path_info` (`--info`) without the extension `.json`.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }

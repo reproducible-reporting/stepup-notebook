@@ -28,9 +28,9 @@ The package is organized around two layers:
   Each function creates a StepUp `run(...)` step that registers the work to be done,
   including inputs, outputs, and the action to execute.
 
-- **Individual command modules** (e.g., `convert_jupyter.py`)
+- **Individual command modules** (e.g., `execute_jupyter.py`)
   each implement a `main()` function that serves as a CLI tool.
-  These are registered via `[project.scripts]` in `pyproject.toml` (e.g., `sn-convert-jupyter`)
+  These are registered via `[project.scripts]` in `pyproject.toml` (e.g., `sn-execute-jupyter`)
   and invoked by StepUp steps as external commands.
 
 Environment variables that configure the steps start with `STEPUP_NOTEBOOK_`.

@@ -1,0 +1,101 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:data.txt
+             product   file:demo.py
+             product   file:notes.md
+             product   step:sn-convert-jupyter demo_out.ipynb demo_out.md
+             product   step:sn-convert-jupyter demo_out.ipynb demo_out.py
+             product   step:sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+             product   step:sn-execute-jupyter notes.md notes.html
+
+file:data.txt
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+
+file:demo.py
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+
+file:notes.md
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sn-execute-jupyter notes.md notes.html
+
+step:sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:data.txt [dynamic]
+              source   file:demo.py
+             product   file:demo_out.ipynb
+             product   file:result.txt
+                sink   file:demo_out.ipynb
+                sink   file:result.txt [dynamic]
+
+file:demo_out.ipynb
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+              source   step:sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+                sink   step:sn-convert-jupyter demo_out.ipynb demo_out.md
+                sink   step:sn-convert-jupyter demo_out.ipynb demo_out.py
+
+step:sn-convert-jupyter demo_out.ipynb demo_out.py
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:demo_out.ipynb
+             product   file:demo_out.py
+                sink   file:demo_out.py
+
+file:demo_out.py
+               state = BUILT
+             creator   step:sn-convert-jupyter demo_out.ipynb demo_out.py
+              source   step:sn-convert-jupyter demo_out.ipynb demo_out.py
+
+step:sn-convert-jupyter demo_out.ipynb demo_out.md
+               state = SUCCEEDED
+                need = DEFAULT
+             creator   step:./plan.py
+              source   file:demo_out.ipynb
+             product   file:demo_out.md
+                sink   file:demo_out.md
+
+file:demo_out.md
+               state = BUILT
+             creator   step:sn-convert-jupyter demo_out.ipynb demo_out.md
+              source   step:sn-convert-jupyter demo_out.ipynb demo_out.md
+
+step:sn-execute-jupyter notes.md notes.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:notes.md
+             product   file:notes.html
+                sink   file:notes.html
+
+file:notes.html
+               state = BUILT
+             creator   step:sn-execute-jupyter notes.md notes.html
+              source   step:sn-execute-jupyter notes.md notes.html
+
+file:result.txt
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'
+              source   step:sn-execute-jupyter demo.py demo_out.ipynb --parameters='{"scale": 2}'

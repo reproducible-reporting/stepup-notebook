@@ -30,12 +30,14 @@ StepUp Notebook is part of [Reproducible Reporting](https://github.com/reproduci
 
 StepUp Notebook contains the Jupyter features of StepUp RepRep 4.2, under new names:
 
-- `convert_jupyter()` in `stepup.notebook.api` converts a notebook to HTML or another format,
-  optionally after executing it with parameters.
-  Unlike in StepUp RepRep, a notebook is only executed with `execute=True`.
+- `execute_jupyter()` in `stepup.notebook.api` executes a notebook, optionally with parameters,
+  and converts the result to HTML or another format.
   Inputs and outputs can be declared in `plan.py` with `inp=` and `out=`,
   or inside the notebook with `amend()` of StepUp Core.
-- `sn-convert-jupyter` is the command that `convert_jupyter()` runs.
+- `convert_jupyter()` in `stepup.notebook.api` converts a notebook with its stored outputs,
+  without executing it.
+  Unlike in StepUp RepRep, `convert_jupyter()` never executes a notebook.
+- `sn-execute-jupyter` and `sn-convert-jupyter` are the commands that these functions run.
 - `STEPUP_NOTEBOOK_CELL_TIMEOUT` sets the default timeout of a cell, in seconds.
   Cells tagged `stepup-no-timeout` never time out.
 
@@ -44,10 +46,10 @@ A minimal `plan.py` looks like this:
 ```python
 #!/usr/bin/env python3
 from stepup.core.api import static
-from stepup.notebook.api import convert_jupyter
+from stepup.notebook.api import execute_jupyter
 
 static("analysis.ipynb")
-convert_jupyter("analysis.ipynb", execute=True)
+execute_jupyter("analysis.ipynb")
 ```
 
 The source code is hosted on [GitHub](https://github.com/reproducible-reporting/stepup-notebook).

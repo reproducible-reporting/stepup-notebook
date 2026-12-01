@@ -16,15 +16,15 @@ pytestmark = EXAMPLE_TIMEOUT_MARK
 @pytest.mark.parametrize(
     "name",
     [
-        "convert_jupyter",
-        "convert_jupyter_parameters",
-        "convert_jupyter_subdir",
-        "convert_jupyter_figures",
-        "convert_jupyter_step_info",
-        "convert_jupyter_error",
-        "convert_jupyter_timeout",
-        "convert_jupyter_text",
-        pytest.param("convert_jupyter_concurrency", marks=pytest.mark.heavy),
+        "execute_jupyter",
+        "execute_jupyter_parameters",
+        "execute_jupyter_subdir",
+        "execute_jupyter_figures",
+        "execute_jupyter_step_info",
+        "execute_jupyter_error",
+        "execute_jupyter_timeout",
+        "execute_jupyter_text",
+        pytest.param("execute_jupyter_concurrency", marks=pytest.mark.heavy),
     ],
 )
 @pytest.mark.asyncio
@@ -36,4 +36,4 @@ async def test_jupyter_example(path_tmp: Path, name: str):
 @pytest.mark.skipif(not shutil.which("xelatex"), reason="No XeLaTeX")
 @pytest.mark.asyncio
 async def test_jupyter_pdf_example(path_tmp: Path):
-    await run_example(Path("tests/examples/convert_jupyter_pdf"), path_tmp)
+    await run_example(Path("tests/examples/execute_jupyter_pdf"), path_tmp)

@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+from stepup.core.api import static
+from stepup.notebook.api import execute_jupyter
+
+static("sub/demo.ipynb", "sub/helper.py", "sub/data.txt")
+execute_jupyter("sub/demo.ipynb", "sub/demo.md", path_info="current_step_info.json")

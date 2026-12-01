@@ -80,11 +80,11 @@ def write_transport_notebook(path_nb: Path):
 
 
 @needs_jupyter
-def test_convert_jupyter_transport(path_tmp: Path):
+def test_execute_jupyter_transport(path_tmp: Path):
     path_nb = path_tmp / "transport.ipynb"
     write_transport_notebook(path_nb)
     path_out = path_tmp / "transport.md"
-    run_tool("sn-convert-jupyter", path_nb, path_out, "--execute")
+    run_tool("sn-execute-jupyter", path_nb, path_out)
     assert f"transport: {TRANSPORT}" in path_out.read_text(encoding="utf-8")
 
 
@@ -97,7 +97,7 @@ print("prefix:", sys.prefix)
 
 
 @needs_jupyter
-def test_convert_jupyter_ignores_installed_kernelspec(path_tmp: Path):
+def test_execute_jupyter_ignores_installed_kernelspec(path_tmp: Path):
     # A `python3` kernelspec on `JUPYTER_PATH` takes precedence over all other kernelspecs.
     # This one cannot start, so the notebook only runs if StepUp Notebook ignores it.
     path_kernel = path_tmp / "jupyter" / "kernels" / "python3"
@@ -121,5 +121,5 @@ def test_convert_jupyter_ignores_installed_kernelspec(path_tmp: Path):
         write(notebook, fh)
     path_out = path_tmp / "prefix.md"
     env = os.environ | {"JUPYTER_PATH": str(path_tmp / "jupyter")}
-    run_tool("sn-convert-jupyter", path_nb, path_out, "--execute", env=env)
+    run_tool("sn-execute-jupyter", path_nb, path_out, env=env)
     assert f"prefix: {sys.prefix}" in path_out.read_text(encoding="utf-8")

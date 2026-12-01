@@ -1,8 +1,8 @@
 ---
 title: Jupyter Notebooks as Build Steps
 description: >-
-  StepUp Notebook is a StepUp extension that converts Jupyter notebooks as build steps,
-  to HTML or another format, optionally after executing them with parameters.
+  StepUp Notebook is a StepUp extension that executes Jupyter notebooks as build steps,
+  optionally with parameters, and converts them to HTML or another format.
 ---
 
 <!--
@@ -33,10 +33,10 @@ A minimal `plan.py` executes a notebook and converts it to HTML:
 ```python
 #!/usr/bin/env python3
 from stepup.core.api import static
-from stepup.notebook.api import convert_jupyter
+from stepup.notebook.api import execute_jupyter
 
 static("analysis.ipynb")
-convert_jupyter("analysis.ipynb", execute=True)
+execute_jupyter("analysis.ipynb")
 ```
 
 See [Installation](installation.md) to get started,

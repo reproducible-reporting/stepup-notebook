@@ -1,0 +1,148 @@
+root:
+             product   file:plan.py
+             product   step:./plan.py
+
+file:plan.py
+               state = CONFIRMED
+             creator   root:
+                sink   step:./plan.py
+
+step:./plan.py
+               state = SUCCEEDED
+                need = PLAN
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   root:
+              source   file:plan.py
+             product   file:demo.ipynb
+             product   step:sn-execute-jupyter demo.ipynb out_0.html
+             product   step:sn-execute-jupyter demo.ipynb out_1.html
+             product   step:sn-execute-jupyter demo.ipynb out_2.html
+             product   step:sn-execute-jupyter demo.ipynb out_3.html
+             product   step:sn-execute-jupyter demo.ipynb out_4.html
+             product   step:sn-execute-jupyter demo.ipynb out_5.html
+             product   step:sn-execute-jupyter demo.ipynb out_6.html
+             product   step:sn-execute-jupyter demo.ipynb out_7.html
+
+file:demo.ipynb
+               state = CONFIRMED
+             creator   step:./plan.py
+                sink   step:sn-execute-jupyter demo.ipynb out_0.html
+                sink   step:sn-execute-jupyter demo.ipynb out_1.html
+                sink   step:sn-execute-jupyter demo.ipynb out_2.html
+                sink   step:sn-execute-jupyter demo.ipynb out_3.html
+                sink   step:sn-execute-jupyter demo.ipynb out_4.html
+                sink   step:sn-execute-jupyter demo.ipynb out_5.html
+                sink   step:sn-execute-jupyter demo.ipynb out_6.html
+                sink   step:sn-execute-jupyter demo.ipynb out_7.html
+
+step:sn-execute-jupyter demo.ipynb out_0.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:demo.ipynb
+             product   file:out_0.html
+                sink   file:out_0.html
+
+file:out_0.html
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.ipynb out_0.html
+              source   step:sn-execute-jupyter demo.ipynb out_0.html
+
+step:sn-execute-jupyter demo.ipynb out_1.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:demo.ipynb
+             product   file:out_1.html
+                sink   file:out_1.html
+
+file:out_1.html
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.ipynb out_1.html
+              source   step:sn-execute-jupyter demo.ipynb out_1.html
+
+step:sn-execute-jupyter demo.ipynb out_2.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:demo.ipynb
+             product   file:out_2.html
+                sink   file:out_2.html
+
+file:out_2.html
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.ipynb out_2.html
+              source   step:sn-execute-jupyter demo.ipynb out_2.html
+
+step:sn-execute-jupyter demo.ipynb out_3.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:demo.ipynb
+             product   file:out_3.html
+                sink   file:out_3.html
+
+file:out_3.html
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.ipynb out_3.html
+              source   step:sn-execute-jupyter demo.ipynb out_3.html
+
+step:sn-execute-jupyter demo.ipynb out_4.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:demo.ipynb
+             product   file:out_4.html
+                sink   file:out_4.html
+
+file:out_4.html
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.ipynb out_4.html
+              source   step:sn-execute-jupyter demo.ipynb out_4.html
+
+step:sn-execute-jupyter demo.ipynb out_5.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:demo.ipynb
+             product   file:out_5.html
+                sink   file:out_5.html
+
+file:out_5.html
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.ipynb out_5.html
+              source   step:sn-execute-jupyter demo.ipynb out_5.html
+
+step:sn-execute-jupyter demo.ipynb out_6.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:demo.ipynb
+             product   file:out_6.html
+                sink   file:out_6.html
+
+file:out_6.html
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.ipynb out_6.html
+              source   step:sn-execute-jupyter demo.ipynb out_6.html
+
+step:sn-execute-jupyter demo.ipynb out_7.html
+               state = SUCCEEDED
+                need = DEFAULT
+           using_env = STEPUP_PATH_FILTER [dynamic]
+             creator   step:./plan.py
+              source   file:demo.ipynb
+             product   file:out_7.html
+                sink   file:out_7.html
+
+file:out_7.html
+               state = BUILT
+             creator   step:sn-execute-jupyter demo.ipynb out_7.html
+              source   step:sn-execute-jupyter demo.ipynb out_7.html

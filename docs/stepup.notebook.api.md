@@ -1,9 +1,8 @@
 ---
 title: stepup.notebook.api
 description: >-
-  Reference for convert_jupyter(), the function you call in plan.py
-  to convert a Jupyter notebook in a step of a StepUp workflow,
-  optionally after executing it.
+  Reference for execute_jupyter() and convert_jupyter(), the functions you call in plan.py
+  to execute or convert a Jupyter notebook in a step of a StepUp workflow.
 ---
 
 <!--

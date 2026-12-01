@@ -99,6 +99,7 @@ Changelog = "https://reproducible-reporting.github.io/stepup-notebook/changelog/
 
 [project.scripts]
 sn-convert-jupyter = "stepup.notebook.convert_jupyter:main"
+sn-execute-jupyter = "stepup.notebook.execute_jupyter:main"
 
 [project.entry-points."stepup.env_vars"]
 notebook = "stepup.notebook.env_vars:env_vars"

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Code that `sn-convert-jupyter` runs in the Jupyter kernel after the last cell of a notebook.
+"""Code that `sn-execute-jupyter` runs in the Jupyter kernel after the last cell of a notebook.
 
 This module is only imported in the kernel, which runs in a separate process.
 """
