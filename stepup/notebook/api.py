@@ -8,10 +8,11 @@ from typing import Any
 
 from stepup.core.api import run, shq, subs_env_vars
 from stepup.core.exceptions import StepUpError
+from stepup.core.extapi import check_non_negative_int
 from stepup.core.path import StrPath, check_extension, coerce_paths
 from stepup.core.stepinfo import StepInfo
 
-from .arguments import check_timeout, dump_parameters, make_path_out_nb
+from .arguments import dump_parameters, make_path_out_nb
 
 __all__ = ("convert_jupyter",)
 
@@ -154,7 +155,7 @@ def convert_jupyter(
         check_extension(su_path_info, ".json", "path_info")
     paths_out = [path_out, *coerce_paths(out)]
     parts = ["sn-convert-jupyter", shq(su_path_nb), shq(path_out)]
-    timeout = check_timeout(timeout, "timeout")
+    check_non_negative_int(timeout, "timeout")
     if execute:
         parts.append("--execute")
         if timeout is not None:

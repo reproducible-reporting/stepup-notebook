@@ -21,6 +21,7 @@ from stepup.core.exceptions import (
 from stepup.core.extapi import (
     check_in_step,
     check_input_file,
+    check_non_negative_int,
     child_env,
     console_script,
     convert_env_var,
@@ -29,7 +30,7 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, lower_extension, to_slash
 from stepup.core.stepinfo import StepInfo
 
-from .arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
+from .arguments import FORMATS, load_parameters, make_path_out_nb
 from .env_vars import parse_timeout
 
 try:
@@ -402,7 +403,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     try:
         check_extension(args.notebook, ".ipynb", "notebook")
         args.path_out = make_path_out_nb(args.notebook, args.dest, reject_existing_dir=True)
-        check_timeout(args.timeout, "--timeout")
+        check_non_negative_int(args.timeout, "--timeout")
         if args.parameters is not None:
             args.parameters = load_parameters(args.parameters, "--parameters")
         if args.info is not None:

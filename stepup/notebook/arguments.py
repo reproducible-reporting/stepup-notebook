@@ -14,7 +14,7 @@ from typing import Any
 from stepup.core.exceptions import StepUpError
 from stepup.core.path import Path, StrPath, make_path_out
 
-__all__ = ("FORMATS", "check_timeout", "dump_parameters", "load_parameters", "make_path_out_nb")
+__all__ = ("FORMATS", "dump_parameters", "load_parameters", "make_path_out_nb")
 
 
 FORMATS = {
@@ -57,34 +57,6 @@ def make_path_out_nb(
         without a trailing slash.
     """
     return make_path_out(path_nb, dest, ".html", FORMATS, reject_existing_dir=reject_existing_dir)
-
-
-def check_timeout(timeout: Any, name: str) -> int | None:
-    """Check that an optional timeout is a non-negative integer number of seconds.
-
-    Parameters
-    ----------
-    timeout
-        The timeout to check, or `None` for the default.
-        `0` means that cells have no timeout.
-    name
-        The name of the argument, used in the error message.
-
-    Returns
-    -------
-    timeout
-        The same timeout.
-
-    Raises
-    ------
-    StepUpError
-        When the timeout is not a non-negative integer, e.g. a float or a boolean.
-    """
-    if timeout is None:
-        return None
-    if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout < 0:
-        raise StepUpError(f"`{name}` must be a non-negative integer, got {timeout!r}.")
-    return timeout
 
 
 def _check_parameter_names(names: Collection[Any], name: str):
