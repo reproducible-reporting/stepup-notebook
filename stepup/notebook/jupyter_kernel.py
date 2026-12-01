@@ -28,6 +28,12 @@ class NativeKernelSpecManager(KernelSpecManager):
     The `python3` kernel always runs with `sys.executable`.
     Kernelspecs installed in Jupyter data directories are ignored,
     including one named `python3` that would otherwise take precedence.
+
+    The kernel runs with `PYDEVD_DISABLE_FILE_VALIDATION=1`,
+    as in the kernelspec installed by `ipykernel install --frozen_modules`.
+    Without it, the debugger in the kernel may print a warning about frozen modules
+    on standard error when the kernel starts.
+    This was observed with ipykernel 6.20.1 and debugpy 1.8 on Python 3.11.
     """
 
     def find_kernel_specs(self) -> dict[str, str]:
@@ -36,7 +42,9 @@ class NativeKernelSpecManager(KernelSpecManager):
     def get_kernel_spec(self, kernel_name: str) -> KernelSpec:
         if kernel_name != NATIVE_KERNEL_NAME:
             raise NoSuchKernel(kernel_name)
-        return self.kernel_spec_class(resource_dir=RESOURCES, **get_kernel_dict())
+        kernel_dict = get_kernel_dict()
+        kernel_dict["env"] = {"PYDEVD_DISABLE_FILE_VALIDATION": "1"}
+        return self.kernel_spec_class(resource_dir=RESOURCES, **kernel_dict)
 
 
 class NativeKernelManager(AsyncKernelManager):

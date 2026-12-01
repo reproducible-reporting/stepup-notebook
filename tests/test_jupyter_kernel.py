@@ -56,7 +56,9 @@ def test_kernel_config():
 def test_native_kernel_spec_manager():
     ksm = NativeKernelSpecManager()
     assert list(ksm.find_kernel_specs()) == ["python3"]
-    assert ksm.get_kernel_spec("python3").argv[0] == sys.executable
+    kernel_spec = ksm.get_kernel_spec("python3")
+    assert kernel_spec.argv[0] == sys.executable
+    assert kernel_spec.env == {"PYDEVD_DISABLE_FILE_VALIDATION": "1"}
     with pytest.raises(NoSuchKernel):
         ksm.get_kernel_spec("ir")
 

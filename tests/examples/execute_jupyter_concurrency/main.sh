@@ -2,7 +2,6 @@
 source ../example.rc
 
 # Run the example
-export PYDEVD_DISABLE_FILE_VALIDATION=1
 sb -w -j 8 & # > current_stdout.txt &
 PID=$!
 
