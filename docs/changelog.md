@@ -72,6 +72,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - The step info file of `path_info` no longer lists volatile files,
   as in StepUp Report, because their contents are not reproducible.
   It is written by `write_step_info()` of StepUp Core.
+- **Breaking:** `convert_jupyter()` and `sn-convert-jupyter` reject a step info file
+  in `path_info` (`--info`) without the extension `.json`.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 

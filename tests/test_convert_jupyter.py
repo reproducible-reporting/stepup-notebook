@@ -237,6 +237,7 @@ def test_parse_args_step_info():
         (["demo.txt"], r"`notebook` must have the extension `\.ipynb`, got demo\.txt"),
         (["demo.ipynb", "demo.rst"], "demo.rst"),
         (["demo.ipynb", "demo.ipynb"], "demo.ipynb"),
+        (["demo.ipynb", "--info=i.txt"], r"`--info` must have the extension `\.json`, got i\.txt"),
     ],
 )
 def test_parse_args_invalid(capsys, argv: list[str], message: str):

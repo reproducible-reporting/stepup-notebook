@@ -129,7 +129,8 @@ def convert_jupyter(
         When `path_nb` does not have the extension `.ipynb`,
         when `dest` is a file without the extension
         `.html`, `.ipynb`, `.py`, `.md`, `.tex` or `.pdf`,
-        or when the output is `path_nb` itself.
+        when the output is `path_nb` itself,
+        or when `path_info` does not have the extension `.json`.
     StepUpError
         When `parameters` or `timeout` is invalid,
         or when `parameters` is given without `execute=True`.
@@ -149,6 +150,8 @@ def convert_jupyter(
         su_path_info = subs_env(path_info)
     check_extension(su_path_nb, ".ipynb", "path_nb")
     path_out = make_path_out_nb(su_path_nb, su_dest)
+    if su_path_info is not None:
+        check_extension(su_path_info, ".json", "path_info")
     paths_out = [path_out, *coerce_paths(out)]
     parts = ["sn-convert-jupyter", shq(su_path_nb), shq(path_out)]
     timeout = check_timeout(timeout, "timeout")

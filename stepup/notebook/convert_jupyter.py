@@ -405,6 +405,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         check_timeout(args.timeout, "--timeout")
         if args.parameters is not None:
             args.parameters = load_parameters(args.parameters, "--parameters")
+        if args.info is not None:
+            check_extension(args.info, ".json", "--info")
     except StepUpError as exc:
         parser.error(str(exc))
     return args

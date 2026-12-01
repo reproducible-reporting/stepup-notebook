@@ -112,6 +112,14 @@ def test_convert_jupyter_wrong_notebook_extension(run_calls: list[RunCall]):
     assert run_calls == []
 
 
+def test_convert_jupyter_wrong_info_extension(run_calls: list[RunCall]):
+    with pytest.raises(
+        PathError, match=r"`path_info` must have the extension `\.json`, got demo\.txt"
+    ):
+        convert_jupyter("demo.ipynb", path_info="demo.txt")
+    assert run_calls == []
+
+
 def test_convert_jupyter_parameters(run_calls: list[RunCall]):
     parameters = {"dpi": 50, "path": "${HOME}\\x"}
     convert_jupyter("demo.ipynb", execute=True, parameters=parameters)
