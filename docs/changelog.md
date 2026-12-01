@@ -32,8 +32,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   instead of ignoring `timeout` and inserting the parameters in a notebook that is not executed.
 - `convert_jupyter()` accepts any mapping as `parameters`, not only a `dict`.
 - The command line of `sn-convert-jupyter` resembles the arguments of `convert_jupyter()`.
-  It has the form `sn-convert-jupyter NOTEBOOK [DEST]`,
-  where the optional `DEST` has the same meaning as the `dest` argument of `convert_jupyter()`,
+  It has the form `sn-convert-jupyter notebook [dest]`,
+  where the optional `dest` has the same meaning as in `convert_jupyter()`,
   so that the extension of the output file selects the format.
   The option `--to` is removed.
 - `sn-convert-jupyter` reports invalid arguments as a usage error, without a traceback.

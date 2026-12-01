@@ -4,6 +4,7 @@ description: >-
   to HTML or another format, with or without executing it, pass parameters,
   declare its inputs and outputs, write them to a step info file,
   limit the run time of its cells, and run sn-convert-jupyter from the command line.
+render_macros: true
 ---
 
 <!--
@@ -120,7 +121,12 @@ There are two ways to declare them, which can be combined.
 The first is to list them in `plan.py` with the `inp` and `out` arguments:
 
 ```python
-convert_jupyter("analysis.ipynb", inp="data.csv", out=["plot.png", "table.txt"], execute=True)
+convert_jupyter(
+    "analysis.ipynb",
+    inp="data.csv",
+    out=["plot.png", "table.txt"],
+    execute=True,
+)
 ```
 
 The second is to declare them inside the notebook with
@@ -171,7 +177,11 @@ With the `path_step_info` argument, the step writes all its inputs and outputs t
 which other steps or tools can read, e.g. to archive the inputs of a notebook:
 
 ```python
-convert_jupyter("sub/analysis.ipynb", path_step_info="analysis-info.json", execute=True)
+convert_jupyter(
+    "sub/analysis.ipynb",
+    path_step_info="analysis-info.json",
+    execute=True,
+)
 ```
 
 The file has the format of [`StepInfo` objects][core-step-info] of StepUp Core,
@@ -276,44 +286,20 @@ StepUp then converts the notebook again only when the notebook itself changes.
 ## Command-Line Interface
 
 The step that `convert_jupyter()` adds runs the command `sn-convert-jupyter`,
-which you can also run yourself, e.g. to reproduce a failing step outside StepUp:
+which you can also run yourself, e.g. to reproduce a failing step outside StepUp.
+Its `--help` output is:
 
-```bash
-sn-convert-jupyter NOTEBOOK [DEST] [--execute] [--parameters JSON] [--timeout SECONDS] \
-  [--step-info PATH]
+```text
+{{ help_output("sn-convert-jupyter") }}
 ```
-
-The arguments have the same meaning as those of `convert_jupyter()`:
-
-| `convert_jupyter()` | `sn-convert-jupyter` |
-|---|---|
-| `path_nb` | `NOTEBOOK` |
-| `dest` | `DEST`, which may be omitted, a directory with a trailing slash, or a file |
-| `execute=True` | `--execute` |
-| `parameters={"n_samples": 100}` | `--parameters='{"n_samples": 100}'` |
-| `timeout=600` | `--timeout=600` |
-| `path_step_info="info.json"` | `--step-info=info.json` |
 
 For example, the following command executes `analysis.ipynb` with fewer samples
 and writes the result to `analysis-small.ipynb`:
 
 ```bash
-sn-convert-jupyter analysis.ipynb analysis-small.ipynb --execute --parameters='{"n_samples": 100}'
+sn-convert-jupyter analysis.ipynb analysis-small.ipynb \
+  --execute --parameters='{"n_samples": 100}'
 ```
-
-As with `convert_jupyter()`, `--parameters` and `--timeout` require `--execute`,
-and the extension of `DEST` selects the [output format](#output-formats).
-Without `--timeout`, the timeout is taken from `STEPUP_NOTEBOOK_CELL_TIMEOUT`,
-see [Timeouts](#timeouts).
-StepUp prints the command of every step it runs,
-with paths relative to the directory of `plan.py`,
-so you can copy the command of a failed notebook and run it from that directory.
-
-Outside StepUp, the calls to `amend()` in the notebook have no effect,
-and the inputs and outputs are not checked.
-The option `--step-info` is only accepted in a step of StepUp,
-because the step info file includes the inputs and outputs declared in `plan.py`,
-which are unknown to a command that you run yourself.
 
 [core-amend]: https://reproducible-reporting.github.io/stepup-core/reference/stepup.core.api/#stepup.core.api.amend
 [core-dynamic]: https://reproducible-reporting.github.io/stepup-core/advanced_topics/dynamic_dependencies/

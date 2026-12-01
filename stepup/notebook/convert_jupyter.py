@@ -61,7 +61,7 @@ def main(argv: Sequence[str] | None = None):
         raise UsageError("sn-convert-jupyter --step-info can only be used in a step of StepUp.")
     to = FORMATS[args.path_out.suffix]
 
-    notebook = read(args.path_nb, as_version=4)
+    notebook = read(args.notebook, as_version=4)
 
     if args.parameters is not None:
         inject_parameters(notebook, args.parameters)
@@ -72,19 +72,19 @@ def main(argv: Sequence[str] | None = None):
         # A failed notebook is still written up to the failing cell,
         # so that the error can be inspected in the context of the preceding results.
         try:
-            kernel_info = execute_notebook(notebook, Path(args.path_nb).parent.normpath(), timeout)
+            kernel_info = execute_notebook(notebook, Path(args.notebook).parent.normpath(), timeout)
         except CellExecutionError:
-            write_output(notebook, args.path_nb, to, args.path_out)
+            write_output(notebook, args.notebook, to, args.path_out)
             raise
         except CellTimeoutError as exc:
-            write_output(notebook, args.path_nb, to, args.path_out)
+            write_output(notebook, args.notebook, to, args.path_out)
             raise RuntimeError(
-                f"A cell in {args.path_nb} exceeded the timeout of {timeout} s. "
+                f"A cell in {args.notebook} exceeded the timeout of {timeout} s. "
                 f"Tag the cell with '{NO_TIMEOUT_TAG}' to disable its timeout, "
                 "or change the timeout with the 'timeout' argument of convert_jupyter() "
                 "or the STEPUP_NOTEBOOK_CELL_TIMEOUT environment variable."
             ) from exc
-    write_output(notebook, args.path_nb, to, args.path_out)
+    write_output(notebook, args.notebook, to, args.path_out)
     if args.path_step_info is not None:
         write_step_info(args.path_step_info, kernel_info)
 
@@ -366,20 +366,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns
     -------
     args
-        The arguments, with the output file derived from `DEST` in `path_out`.
+        The arguments, with the output file derived from `dest` in `path_out`.
     """
     parser = argparse.ArgumentParser(
         prog="sn-convert-jupyter",
         description="Convert a Jupyter notebook, optionally after executing its cells.",
     )
-    parser.add_argument("path_nb", metavar="NOTEBOOK", help="The input Jupyter notebook (.ipynb).")
+    parser.add_argument("notebook", help="The input Jupyter notebook (.ipynb).")
     parser.add_argument(
         "dest",
-        metavar="DEST",
         nargs="?",
         default=None,
         help="Output destination: omitted, a directory (with a trailing slash) or a file. "
-        "The output is an HTML file, unless DEST is a file with extension "
+        "The output is an HTML file, unless the destination is a file with extension "
         f"{', '.join(ext for ext in FORMATS if ext != '.html')}, "
         "which selects the output format.",
     )
@@ -417,7 +416,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if getattr(args, option) is not None:
                 parser.error(f"--{option} requires --execute")
     try:
-        args.path_out = make_path_out_nb(args.path_nb, args.dest)
+        args.path_out = make_path_out_nb(args.notebook, args.dest)
     except PathError as exc:
         parser.error(str(exc))
     return args

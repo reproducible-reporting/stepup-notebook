@@ -17,6 +17,7 @@ watch = ["stepup"]
 exclude_docs = """
 social-card.svg
 CLAUDE.md
+macros.py
 """
 
 nav = [
@@ -70,6 +71,14 @@ toggle.name = "Switch to system preference"
 # extended with a split before a camel-case hump,
 # so that a part of a camel-case class name can be found.
 separator = '[\s\-_,:!=\[\]()\\"`/]+|\.(?!\d)|(?!\b)(?=[A-Z][a-z])'
+
+# The macros of `docs/macros.py` insert generated text, such as the `--help` output of a command,
+# in the pages whose front matter sets `render_macros: true`.
+[project.plugins.macros]
+module_name = "docs/macros"
+render_by_default = false
+on_error_fail = true
+on_undefined = "strict"
 
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["."]
