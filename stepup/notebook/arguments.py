@@ -62,7 +62,8 @@ def make_path_out_nb(
 def _check_parameter_names(names: Collection[Any], name: str):
     """Check that all names of parameters are Python identifiers and not keywords.
 
-    The argument `name` is the name of the parameters argument, used in the error message.
+    The argument `name` is the name of the argument or the option that holds the parameters,
+    used in the error message.
     """
     invalid = [
         name
@@ -114,7 +115,7 @@ def load_parameters(parameters_str: str, name: str) -> dict[str, Any]:
     parameters_str
         A JSON object whose keys are the names of the parameters.
     name
-        The name of the argument, used in the error messages.
+        The name of the argument or the option, used in the error messages.
 
     Returns
     -------

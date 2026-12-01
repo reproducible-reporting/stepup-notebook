@@ -6,8 +6,8 @@ They are registered with StepUp Core through the `stepup.env_vars` entry point,
 so that `stepup config` lists them and checks their values.
 """
 
+from stepup.core.converters import non_negative_int
 from stepup.core.env_vars import EnvVarInfo, EnvVarRegistry
-from stepup.core.exceptions import StepUpError
 
 __all__ = ("env_vars", "parse_timeout")
 
@@ -34,12 +34,7 @@ def parse_timeout(value: str) -> int | None:
     value = value.strip()
     if value == "":
         return None
-    try:
-        timeout = int(value)
-    except ValueError as exc:
-        raise StepUpError(f"must be a non-negative integer, got {value!r}") from exc
-    if timeout < 0:
-        raise StepUpError(f"must be a non-negative integer, got {value!r}")
+    timeout = non_negative_int(value)
     return None if timeout == 0 else timeout
 
 

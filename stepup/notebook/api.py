@@ -153,9 +153,10 @@ def convert_jupyter(
     path_out = make_path_out_nb(su_path_nb, su_dest)
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")
+    check_non_negative_int(timeout, "timeout")
+
     paths_out = [path_out, *coerce_paths(out)]
     parts = ["sn-convert-jupyter", shq(su_path_nb), shq(path_out)]
-    check_non_negative_int(timeout, "timeout")
     if execute:
         parts.append("--execute")
         if timeout is not None:
