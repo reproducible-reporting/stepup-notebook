@@ -14,7 +14,13 @@ import pytest
 from conftest import needs_jupyter
 from nbformat import v4
 
-from stepup.core.exceptions import ConfigError, InputNotFoundError, StepUpError, UsageError
+from stepup.core.exceptions import (
+    ConfigError,
+    InputNotFoundError,
+    ReportedError,
+    StepUpError,
+    UsageError,
+)
 from stepup.core.path import Path
 from stepup.core.stepinfo import StepInfo, load_step_info
 from stepup.notebook.arguments import load_parameters
@@ -270,7 +276,7 @@ def test_parse_kernel_reply_expression_error():
 
 def test_parse_kernel_reply_no_json():
     content = make_kernel_reply({"status": "ok", "data": {"text/plain": "<JSON object>"}})
-    with pytest.raises(UsageError, match="application/json"):
+    with pytest.raises(ReportedError, match="application/json"):
         parse_kernel_reply(content)
 
 
@@ -388,13 +394,17 @@ def test_main_suffix_any_case(path_tmp: Path):
     assert (path_tmp / "out.MD").read_text(encoding="utf-8").strip() == "# Hello"
 
 
-def test_main_step_info_outside_stepup(path_tmp: Path, monkeypatch):
+def test_main_step_info_outside_stepup(path_tmp: Path, monkeypatch, capsys):
     monkeypatch.delenv("STEPUP_JOB_I", raising=False)
     monkeypatch.delenv("STEPUP_DIRECTOR_SOCKET", raising=False)
     path_nb = path_tmp / "demo.ipynb"
     nbformat.write(v4.new_notebook(cells=[v4.new_code_cell("pass")]), path_nb)
-    with pytest.raises(UsageError, match="--info can only be used in a step of StepUp"):
+    with pytest.raises(SystemExit) as excinfo:
         main([path_nb, "--info", path_tmp / "info.json"])
+    assert excinfo.value.code == 1
+    assert capsys.readouterr().err == (
+        "sn-convert-jupyter: error: --info can only be used in a step of StepUp.\n"
+    )
     assert not (path_tmp / "demo.html").exists()
 
 
@@ -495,7 +505,7 @@ def run_failing_tool(*args: str) -> str:
         text=True,
         check=False,
     )
-    assert cp.returncode != 0
+    assert cp.returncode == 1
     return cp.stderr
 
 
@@ -525,7 +535,9 @@ def test_main_cell_error(path_tmp: Path):
     write_failing_notebook(path_nb, "1 / 0")
     path_out = path_tmp / "out" / "fail.ipynb"
     stderr = run_failing_tool(path_nb, path_out, "--execute")
+    assert stderr.startswith(f"sn-convert-jupyter: error: A cell in {path_nb} raised an exception.")
     assert "ZeroDivisionError" in stderr
+    assert "convert_jupyter.py" not in stderr
     cells = nbformat.read(path_out, as_version=4).cells
     assert cells[0].outputs[0].text == "first result\n"
     assert cells[1].outputs[-1].output_type == "error"
@@ -540,7 +552,10 @@ def test_main_cell_timeout(path_tmp: Path):
     write_failing_notebook(path_nb, "import time\n\ntime.sleep(10)")
     path_out = path_tmp / "slow.html"
     stderr = run_failing_tool(path_nb, path_out, "--execute", "--timeout=1")
-    assert "exceeded the timeout of 1 s" in stderr
+    # The interrupted kernel may print a traceback of its own before the message.
+    prefix = f"sn-convert-jupyter: error: A cell in {path_nb} exceeded the timeout of 1 s."
+    assert any(line.startswith(prefix) for line in stderr.splitlines())
+    assert "convert_jupyter.py" not in stderr
     html = path_out.read_text(encoding="utf-8")
     assert "first result" in html
     assert "The cell exceeded the timeout of 1 s." in html

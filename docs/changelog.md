@@ -48,6 +48,14 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   instead of reporting a wrong extension.
 - `sn-convert-jupyter --info` fails before executing the notebook
   when it does not run in a step of StepUp.
+- `sn-convert-jupyter` reports an error that can be fixed without changing its code
+  as `sn-convert-jupyter: error: <message>` with exit status `1`, without a traceback,
+  both in a step and when it is run by hand.
+  This covers a cell that raises an exception or exceeds its timeout,
+  an invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT`, `--info` outside a step,
+  and a kernel that does not report its dependencies as JSON.
+  The message of a failing cell shows its source and its traceback in the kernel.
+  With `STEPUP_DEBUG` set, the traceback of `sn-convert-jupyter` is shown instead.
 - An invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT` raises a `ConfigError` instead of a `StepUpError`.
 - `convert_jupyter()` and `sn-convert-jupyter` recognize the extensions of the notebook
   and of the output file in any case, e.g. `Demo.IPYNB` and `out.MD`.

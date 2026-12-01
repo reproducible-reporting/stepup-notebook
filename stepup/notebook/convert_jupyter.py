@@ -17,10 +17,11 @@ from stepup.core.exceptions import (
     ConfigError,
     InputNotFoundError,
     PathError,
+    ReportedError,
     StepUpError,
     UsageError,
 )
-from stepup.core.extapi import child_env
+from stepup.core.extapi import child_env, console_script
 from stepup.core.path import Path, StrPath, check_suffix, lower_suffix, to_slash
 from stepup.core.stepinfo import StepInfo, dump_step_info
 from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
@@ -51,6 +52,7 @@ KERNEL_QUERY_EXPRESSION = "_stepup_finish()"
 """The user expression that the kernel evaluates after `KERNEL_QUERY_CODE`."""
 
 
+@console_script("sn-convert-jupyter")
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sn-convert-jupyter` console script."""
     args = parse_args(argv)
@@ -58,7 +60,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # so a step info file would be incomplete.
     # This is checked before the notebook is executed, which may take long.
     if args.info is not None and get_job_i() < 0:
-        raise UsageError("sn-convert-jupyter --info can only be used in a step of StepUp.")
+        raise ReportedError("--info can only be used in a step of StepUp.")
     to = FORMATS[lower_suffix(args.path_out)]
 
     notebook = read(args.notebook, as_version=4)
@@ -73,12 +75,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         # so that the error can be inspected in the context of the preceding results.
         try:
             kernel_info = execute_notebook(notebook, args.notebook.parent.normpath(), timeout)
-        except CellExecutionError:
+        except CellExecutionError as exc:
             write_output(notebook, args.notebook, to, args.path_out)
-            raise
+            # The message of nbclient shows the source of the cell and its traceback in the kernel.
+            raise ReportedError(
+                f"A cell in {args.notebook} raised an exception. "
+                f"The outputs up to that cell are written to {args.path_out}.\n{exc}"
+            ) from exc
         except CellTimeoutError as exc:
             write_output(notebook, args.notebook, to, args.path_out)
-            raise RuntimeError(
+            raise ReportedError(
                 f"A cell in {args.notebook} exceeded the timeout of {timeout} s. "
                 f"Tag the cell with '{NO_TIMEOUT_TAG}' to disable its timeout, "
                 "or change the timeout with the `timeout` argument of convert_jupyter() "
@@ -120,7 +126,7 @@ def execute_notebook(notebook: NotebookNode, dir_nb: Path, timeout: int | None) 
     CellTimeoutError
         When a cell exceeds the timeout.
         An error output is added to that cell.
-    InputNotFoundError, UsageError, RuntimeError
+    InputNotFoundError, ReportedError, RuntimeError
         When the kernel cannot report its dependencies, see `parse_kernel_reply`.
     """
     clear_outputs(notebook)
@@ -236,7 +242,7 @@ def parse_kernel_reply(content: dict) -> StepInfo:
     ------
     InputNotFoundError
         When a local module imported by the notebook is not available yet as an input.
-    UsageError
+    ReportedError
         When the IPython configuration of the kernel disables the formatter of JSON results.
     RuntimeError
         When the kernel could not import `stepup.notebook.kernel_hook` or run its `finish()`.
@@ -256,7 +262,7 @@ def parse_kernel_reply(content: dict) -> StepInfo:
         )
     data = result["data"].get("application/json")
     if data is None:
-        raise UsageError(
+        raise ReportedError(
             "The Jupyter kernel did not report its amended dependencies as JSON. "
             "Check that the IPython configuration does not disable the formatter "
             "of application/json."
