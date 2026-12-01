@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from stepup.core.exceptions import ConfigError
+from stepup.core.exceptions import StepUpError
 from stepup.core.path import Path
 from stepup.core.pytest import EnvVarTests, run_stepup_config
 from stepup.notebook.env_vars import parse_timeout
@@ -28,7 +28,7 @@ def test_parse_timeout(value: str, expected: int | None):
 @pytest.mark.parametrize("value", ["abc", "-5", "1.5"])
 def test_parse_timeout_invalid(value: str):
     with pytest.raises(
-        ConfigError, match=re.escape(f"must be a non-negative integer, got {value!r}")
+        StepUpError, match=re.escape(f"must be a non-negative integer, got {value!r}")
     ):
         parse_timeout(value)
 
