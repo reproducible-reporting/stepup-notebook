@@ -146,8 +146,7 @@ def convert_jupyter(
     path_out = make_path_out_nb(su_path_nb, su_dest)
     paths_out = [path_out, *coerce_paths(out)]
     parts = ["sn-convert-jupyter", shq(su_path_nb), shq(path_out)]
-    if timeout is not None:
-        timeout = check_timeout(timeout)
+    timeout = check_timeout(timeout, "timeout")
     if execute:
         parts.append("--execute")
         if timeout is not None:

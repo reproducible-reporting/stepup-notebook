@@ -44,6 +44,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   so that the extension of the output file selects the format.
   The option `--to` is removed.
 - `sn-convert-jupyter` reports invalid arguments as a usage error, without a traceback.
+  The message names the option, e.g. ``sn-convert-jupyter: error: `--timeout` must be ...``,
+  instead of the argument of `convert_jupyter()`.
   This includes a destination without a trailing slash that is an existing directory,
   for which the error suggests the destination with the slash,
   instead of reporting a wrong extension.

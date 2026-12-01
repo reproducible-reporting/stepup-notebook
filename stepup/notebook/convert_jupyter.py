@@ -14,7 +14,6 @@ from stepup.core.api import amend
 from stepup.core.cattrs import json_converter
 from stepup.core.exceptions import (
     InputNotFoundError,
-    PathError,
     ReportedError,
     StepUpError,
     UsageError,
@@ -349,7 +348,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     Returns
     -------
     args
-        The arguments, with the output file derived from `dest` in `path_out`.
+        The arguments, with the output file derived from `dest` in `path_out`
+        and the dictionary loaded from the JSON object of `--parameters` in `parameters`.
     """
     parser = argparse.ArgumentParser(
         prog="sn-convert-jupyter",
@@ -376,7 +376,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--timeout",
-        type=parse_timeout_option,
+        type=int,
         help="The timeout in seconds for executing a single cell. "
         "0 disables the timeout. "
         "The default is ${STEPUP_NOTEBOOK_CELL_TIMEOUT}, "
@@ -386,7 +386,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--parameters",
-        type=parse_parameters_option,
         help="Arguments to pass to the notebook as a JSON object. Requires --execute.",
     )
     parser.add_argument(
@@ -399,29 +398,16 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     args = parser.parse_args(argv)
     if not args.execute and args.parameters is not None:
-        parser.error("--parameters requires --execute")
+        parser.error("`--parameters` requires `--execute`.")
     try:
         check_extension(args.notebook, ".ipynb", "notebook")
         args.path_out = make_path_out_nb(args.notebook, args.dest, reject_existing_dir=True)
-    except PathError as exc:
+        check_timeout(args.timeout, "--timeout")
+        if args.parameters is not None:
+            args.parameters = load_parameters(args.parameters, "--parameters")
+    except StepUpError as exc:
         parser.error(str(exc))
     return args
-
-
-def parse_parameters_option(value: str) -> dict:
-    """Convert the value of the `--parameters` option, see `load_parameters`."""
-    try:
-        return load_parameters(value)
-    except StepUpError as exc:
-        raise argparse.ArgumentTypeError(str(exc)) from exc
-
-
-def parse_timeout_option(value: str) -> int:
-    """Convert the value of the `--timeout` option to a non-negative number of seconds."""
-    try:
-        return check_timeout(int(value))
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError(f"must be a non-negative integer, got {value!r}") from exc
 
 
 def inject_parameters(notebook: NotebookNode, parameters: dict):

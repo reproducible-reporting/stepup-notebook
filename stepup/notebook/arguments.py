@@ -59,14 +59,16 @@ def make_path_out_nb(
     return make_path_out(path_nb, dest, ".html", FORMATS, reject_existing_dir=reject_existing_dir)
 
 
-def check_timeout(timeout: Any) -> int:
-    """Check that a timeout is a non-negative integer number of seconds.
+def check_timeout(timeout: Any, name: str) -> int | None:
+    """Check that an optional timeout is a non-negative integer number of seconds.
 
     Parameters
     ----------
     timeout
-        The timeout to check.
+        The timeout to check, or `None` for the default.
         `0` means that cells have no timeout.
+    name
+        The name of the argument, used in the error message.
 
     Returns
     -------
@@ -78,13 +80,18 @@ def check_timeout(timeout: Any) -> int:
     StepUpError
         When the timeout is not a non-negative integer, e.g. a float or a boolean.
     """
+    if timeout is None:
+        return None
     if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout < 0:
-        raise StepUpError(f"`timeout` must be a non-negative integer, got {timeout!r}.")
+        raise StepUpError(f"`{name}` must be a non-negative integer, got {timeout!r}.")
     return timeout
 
 
-def _check_parameter_names(names: Collection[Any]):
-    """Check that all names of parameters are Python identifiers and not keywords."""
+def _check_parameter_names(names: Collection[Any], name: str):
+    """Check that all names of parameters are Python identifiers and not keywords.
+
+    The argument `name` is the name of the parameters argument, used in the error message.
+    """
     invalid = [
         name
         for name in names
@@ -92,8 +99,7 @@ def _check_parameter_names(names: Collection[Any]):
     ]
     if len(invalid) > 0:
         raise StepUpError(
-            "The names in `parameters` must be Python identifiers and not keywords, "
-            f"got {invalid!r}."
+            f"The names in `{name}` must be Python identifiers and not keywords, got {invalid!r}."
         )
 
 
@@ -119,7 +125,7 @@ def dump_parameters(parameters: Mapping[str, Any]) -> str:
     """
     if not isinstance(parameters, Mapping):
         raise StepUpError(f"`parameters` must be a mapping, got {type(parameters).__name__}.")
-    _check_parameter_names(parameters)
+    _check_parameter_names(parameters, "parameters")
     try:
         return json.dumps(dict(parameters), allow_nan=False)
     except (TypeError, ValueError) as exc:
@@ -128,13 +134,15 @@ def dump_parameters(parameters: Mapping[str, Any]) -> str:
         ) from exc
 
 
-def load_parameters(parameters_str: str) -> dict[str, Any]:
+def load_parameters(parameters_str: str, name: str) -> dict[str, Any]:
     """Load and check the parameters of a notebook from a JSON object.
 
     Parameters
     ----------
     parameters_str
         A JSON object whose keys are the names of the parameters.
+    name
+        The name of the argument, used in the error messages.
 
     Returns
     -------
@@ -150,13 +158,13 @@ def load_parameters(parameters_str: str) -> dict[str, Any]:
     """
 
     def reject_constant(constant: str):
-        raise StepUpError(f"The values in `parameters` cannot be {constant}.")
+        raise StepUpError(f"The values in `{name}` cannot be {constant}.")
 
     try:
         parameters = json.loads(parameters_str, parse_constant=reject_constant)
     except json.JSONDecodeError as exc:
-        raise StepUpError(f"`parameters` is not valid JSON: {exc}") from exc
+        raise StepUpError(f"`{name}` is not valid JSON: {exc}") from exc
     if not isinstance(parameters, dict):
-        raise StepUpError(f"`parameters` must be a JSON object, got {parameters_str!r}.")
-    _check_parameter_names(parameters)
+        raise StepUpError(f"`{name}` must be a JSON object, got {parameters_str!r}.")
+    _check_parameter_names(parameters, name)
     return parameters

@@ -127,7 +127,7 @@ def test_inject_parameters_json_values():
         "nested": {"a": [1, None, True], "b": {}},
     }
     notebook = v4.new_notebook(cells=[v4.new_code_cell("", metadata={"tags": ["parameters"]})])
-    inject_parameters(notebook, load_parameters(json.dumps(parameters)))
+    inject_parameters(notebook, load_parameters(json.dumps(parameters), "parameters"))
     namespace = {}
     exec(notebook.cells[1].source, namespace)
     del namespace["__builtins__"]
@@ -137,23 +137,23 @@ def test_inject_parameters_json_values():
 @pytest.mark.parametrize("name", ["class", "not valid", "1x"])
 def test_load_parameters_invalid_name(name: str):
     with pytest.raises(StepUpError, match="Python identifiers and not keywords"):
-        load_parameters(json.dumps({name: 1}))
+        load_parameters(json.dumps({name: 1}), "parameters")
 
 
 @pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
 def test_load_parameters_non_finite(value: str):
     with pytest.raises(StepUpError, match=f"cannot be {value}"):
-        load_parameters(f'{{"x": {value}}}')
+        load_parameters(f'{{"x": {value}}}', "parameters")
 
 
 def test_load_parameters_not_object():
-    with pytest.raises(StepUpError, match="must be a JSON object"):
-        load_parameters("[1, 2]")
+    with pytest.raises(StepUpError, match="`parameters` must be a JSON object"):
+        load_parameters("[1, 2]", "parameters")
 
 
 def test_load_parameters_invalid_json():
-    with pytest.raises(StepUpError, match="not valid JSON"):
-        load_parameters("{dpi: 50}")
+    with pytest.raises(StepUpError, match="`--parameters` is not valid JSON"):
+        load_parameters("{dpi: 50}", "--parameters")
 
 
 @pytest.mark.parametrize(
@@ -219,12 +219,19 @@ def test_parse_args_step_info():
 @pytest.mark.parametrize(
     ("argv", "message"),
     [
-        (["demo.ipynb", "--timeout=-1"], "must be a non-negative integer, got '-1'"),
-        (["demo.ipynb", '--parameters={"dpi": 50}'], "--parameters requires --execute"),
-        (["demo.ipynb", "--execute", "--timeout=-1"], "must be a non-negative integer, got '-1'"),
-        (["demo.ipynb", "--execute", "--timeout=1.5"], "must be a non-negative integer, got '1.5'"),
-        (["demo.ipynb", "--execute", "--parameters=[1]"], "must be a JSON object"),
-        (["demo.ipynb", "--execute", '--parameters={"class": 1}'], "not keywords"),
+        (["demo.ipynb", "--timeout=-1"], "`--timeout` must be a non-negative integer, got -1"),
+        (["demo.ipynb", '--parameters={"dpi": 50}'], "`--parameters` requires `--execute`"),
+        (
+            ["demo.ipynb", "--execute", "--timeout=-1"],
+            "`--timeout` must be a non-negative integer, got -1",
+        ),
+        (["demo.ipynb", "--execute", "--timeout=1.5"], "argument --timeout: invalid int value"),
+        (["demo.ipynb", "--execute", "--parameters=[1]"], "`--parameters` must be a JSON object"),
+        (["demo.ipynb", "--execute", "--parameters={"], "`--parameters` is not valid JSON"),
+        (
+            ["demo.ipynb", "--execute", '--parameters={"class": 1}'],
+            "The names in `--parameters` must be Python identifiers and not keywords",
+        ),
         (["demo.txt"], r"`notebook` must have the extension `\.ipynb`, got demo\.txt"),
         (["demo.ipynb", "demo.rst"], "demo.rst"),
         (["demo.ipynb", "demo.ipynb"], "demo.ipynb"),
