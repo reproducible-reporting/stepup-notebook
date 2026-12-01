@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.core.pytest import RunCall, record_run
+from stepup.core.pytest import RunCall, parse_command, record_run
 from stepup.notebook.api import convert_jupyter
 
 
@@ -28,6 +28,13 @@ def amend_calls(monkeypatch) -> list[dict[str, Any]]:
 def test_convert_jupyter_default(run_calls: list[RunCall]):
     convert_jupyter("demo.ipynb")
     assert [call.command for call in run_calls] == ["sn-convert-jupyter demo.ipynb demo.html"]
+    args = parse_command(run_calls[0])
+    assert args.notebook == "demo.ipynb"
+    assert args.path_out == "demo.html"
+    assert not args.execute
+    assert args.timeout is None
+    assert args.parameters is None
+    assert args.info is None
 
 
 def test_convert_jupyter_execute(run_calls: list[RunCall]):
@@ -35,6 +42,7 @@ def test_convert_jupyter_execute(run_calls: list[RunCall]):
     assert [call.command for call in run_calls] == [
         "sn-convert-jupyter demo.ipynb demo.html --execute"
     ]
+    assert parse_command(run_calls[0]).execute
 
 
 def test_convert_jupyter_timeout(run_calls: list[RunCall]):
@@ -42,6 +50,7 @@ def test_convert_jupyter_timeout(run_calls: list[RunCall]):
     assert [call.command for call in run_calls] == [
         "sn-convert-jupyter demo.ipynb demo.html --execute --timeout=1200"
     ]
+    assert parse_command(run_calls[0]).timeout == 1200
 
 
 def test_convert_jupyter_timeout_zero(run_calls: list[RunCall]):
@@ -49,6 +58,7 @@ def test_convert_jupyter_timeout_zero(run_calls: list[RunCall]):
     assert [call.command for call in run_calls] == [
         "sn-convert-jupyter demo.ipynb demo.html --execute --timeout=0"
     ]
+    assert parse_command(run_calls[0]).timeout == 0
 
 
 def test_convert_jupyter_timeout_no_execute(run_calls: list[RunCall]):
@@ -84,6 +94,7 @@ def test_convert_jupyter_timeout_invalid(run_calls: list[RunCall], timeout):
 def test_convert_jupyter_formats(run_calls: list[RunCall], dest: str | None, path_out: str):
     convert_jupyter("demo.ipynb", dest)
     assert [call.command for call in run_calls] == [f"sn-convert-jupyter demo.ipynb {path_out}"]
+    assert parse_command(run_calls[0]).path_out == run_calls[0].kwargs["out"][0] == path_out
 
 
 @pytest.mark.parametrize("dest", ["demo.rst", "demo.txt", "demo.ipynb"])
@@ -102,11 +113,19 @@ def test_convert_jupyter_wrong_notebook_extension(run_calls: list[RunCall]):
 
 
 def test_convert_jupyter_parameters(run_calls: list[RunCall]):
-    convert_jupyter("demo.ipynb", execute=True, parameters={"dpi": 50, "path": "${HOME}\\x"})
+    parameters = {"dpi": 50, "path": "${HOME}\\x"}
+    convert_jupyter("demo.ipynb", execute=True, parameters=parameters)
     assert [call.command for call in run_calls] == [
         "sn-convert-jupyter demo.ipynb demo.html --execute "
         """--parameters='{"dpi": 50, "path": "${HOME}\\\\x"}'"""
     ]
+    assert parse_command(run_calls[0]).parameters == parameters
+
+
+def test_convert_jupyter_parameters_quotes(run_calls: list[RunCall]):
+    parameters = {"title": "Spam & 'eggs'", "items": ["a b", '"c"']}
+    convert_jupyter("demo.ipynb", execute=True, parameters=parameters)
+    assert parse_command(run_calls[0]).parameters == parameters
 
 
 def test_convert_jupyter_parameters_no_execute(run_calls: list[RunCall]):
@@ -156,6 +175,7 @@ def test_convert_jupyter_step_info(run_calls: list[RunCall]):
     assert call.command == (
         "sn-convert-jupyter demo.ipynb demo.html --execute --info='info dir/demo.json'"
     )
+    assert parse_command(call).info == "info dir/demo.json"
     assert call.kwargs["out"] == ["demo.html", "plot.png", "info dir/demo.json"]
 
 
@@ -195,3 +215,7 @@ def test_convert_jupyter_env_vars(
     assert call.kwargs["inp"] == ["nb/demo.ipynb"]
     assert call.kwargs["out"] == paths_out
     assert amend_calls == [{"env": env}]
+    args = parse_command(call)
+    assert args.notebook == "nb/demo.ipynb"
+    assert args.path_out == path_out
+    assert args.info == (None if path_info is None else "info/demo.json")
