@@ -28,9 +28,9 @@ def test_parse_timeout(value: str, expected: int | None):
 @pytest.mark.parametrize(
     ("value", "message"),
     [
-        ("abc", "not an integer: 'abc'"),
-        (" -5\n", "must not be negative: '-5'"),
-        ("1.5", "not an integer: '1.5'"),
+        ("abc", "must be an integer, got 'abc'"),
+        (" -5\n", "must not be negative, got '-5'"),
+        ("1.5", "must be an integer, got '1.5'"),
     ],
 )
 def test_parse_timeout_invalid(value: str, message: str):
@@ -51,5 +51,5 @@ def test_stepup_config_invalid(path_tmp: Path):
     cp = run_stepup_config(path_tmp, {"STEPUP_NOTEBOOK_CELL_TIMEOUT": "-5"})
     assert cp.returncode != 0
     assert (
-        "#   STEPUP_NOTEBOOK_CELL_TIMEOUT = \"-5\"  <-- ERROR: must not be negative: '-5'\n"
+        "#   STEPUP_NOTEBOOK_CELL_TIMEOUT = \"-5\"  <-- ERROR: must not be negative, got '-5'\n"
     ) in cp.stdout
