@@ -5,6 +5,7 @@
 import base64
 import importlib
 import json
+import re
 import subprocess
 import sys
 
@@ -13,16 +14,16 @@ import pytest
 from conftest import needs_jupyter
 from nbformat import v4
 
-from stepup.core.exceptions import InputNotFoundError, UsageError
+from stepup.core.exceptions import ConfigError, InputNotFoundError, StepUpError, UsageError
 from stepup.core.path import Path
 from stepup.core.stepinfo import StepInfo, load_step_info
+from stepup.notebook.arguments import load_parameters
 from stepup.notebook.convert_jupyter import (
     NO_TIMEOUT_TAG,
     clear_outputs,
     execute_notebook,
     get_cell_timeout,
     inject_parameters,
-    load_parameters,
     main,
     parse_args,
     parse_kernel_reply,
@@ -65,14 +66,8 @@ def test_resolve_timeout_argument_overrides_variable(monkeypatch):
 @pytest.mark.parametrize("value", ["abc", "-5", "1.5"])
 def test_resolve_timeout_invalid_variable(monkeypatch, value: str):
     monkeypatch.setenv("STEPUP_NOTEBOOK_CELL_TIMEOUT", value)
-    with pytest.raises(ValueError, match="STEPUP_NOTEBOOK_CELL_TIMEOUT"):
+    with pytest.raises(ConfigError, match="STEPUP_NOTEBOOK_CELL_TIMEOUT"):
         resolve_timeout(None)
-
-
-def test_resolve_timeout_invalid_argument(monkeypatch):
-    monkeypatch.delenv("STEPUP_NOTEBOOK_CELL_TIMEOUT", raising=False)
-    with pytest.raises(ValueError, match="The timeout must be a non-negative integer"):
-        resolve_timeout(-5)
 
 
 def test_get_cell_timeout_untagged():
@@ -135,33 +130,82 @@ def test_inject_parameters_json_values():
 
 
 @pytest.mark.parametrize("name", ["class", "not valid", "1x"])
-def test_inject_parameters_invalid_name(name: str):
-    notebook = v4.new_notebook(cells=[])
-    with pytest.raises(ValueError, match="must be a Python identifier"):
-        inject_parameters(notebook, {name: 1})
-    assert notebook.cells == []
+def test_load_parameters_invalid_name(name: str):
+    with pytest.raises(StepUpError, match="Python identifiers and not keywords"):
+        load_parameters(json.dumps({name: 1}))
 
 
 @pytest.mark.parametrize("value", ["NaN", "Infinity", "-Infinity"])
 def test_load_parameters_non_finite(value: str):
-    with pytest.raises(ValueError, match=f"cannot be {value}"):
+    with pytest.raises(StepUpError, match=f"cannot be {value}"):
         load_parameters(f'{{"x": {value}}}')
 
 
 def test_load_parameters_not_object():
-    with pytest.raises(TypeError, match="must be a JSON object"):
+    with pytest.raises(StepUpError, match="must be a JSON object"):
         load_parameters("[1, 2]")
 
 
+def test_load_parameters_invalid_json():
+    with pytest.raises(StepUpError, match="not valid JSON"):
+        load_parameters("{dpi: 50}")
+
+
+@pytest.mark.parametrize(
+    ("argv", "path_out"),
+    [
+        (["demo.ipynb"], "demo.html"),
+        (["sub/demo.ipynb"], "sub/demo.html"),
+        (["demo.ipynb", "out/"], "out/demo.html"),
+        (["demo.ipynb", "demo.md"], "demo.md"),
+        (["demo.ipynb", "out/demo_out.ipynb"], "out/demo_out.ipynb"),
+    ],
+)
+def test_parse_args_dest(argv: list[str], path_out: str):
+    assert parse_args(argv).path_out == path_out
+
+
+def test_parse_args_defaults():
+    args = parse_args(["demo.ipynb"])
+    assert not args.execute
+    assert args.parameters is None
+    assert args.timeout is None
+    assert args.path_step_info is None
+
+
 def test_parse_args_timeout():
-    assert parse_args(["demo.ipynb", "demo.html"]).timeout is None
-    assert parse_args(["demo.ipynb", "demo.html", "--timeout=30"]).timeout == 30
+    assert parse_args(["demo.ipynb", "--execute", "--timeout=30"]).timeout == 30
+
+
+def test_parse_args_parameters():
+    args = parse_args(["demo.ipynb", "--execute", '--parameters={"dpi": 50}'])
+    assert args.parameters == {"dpi": 50}
 
 
 def test_parse_args_step_info():
-    assert parse_args(["demo.ipynb", "demo.html"]).step_info is None
     args = parse_args(["demo.ipynb", "demo.html", "--step-info", "info.json"])
-    assert args.step_info == "info.json"
+    assert args.path_step_info == "info.json"
+
+
+@pytest.mark.parametrize(
+    ("argv", "message"),
+    [
+        (["demo.ipynb", "--timeout=30"], "--timeout requires --execute"),
+        (["demo.ipynb", '--parameters={"dpi": 50}'], "--parameters requires --execute"),
+        (["demo.ipynb", "--execute", "--timeout=-1"], "must be a non-negative integer, got '-1'"),
+        (["demo.ipynb", "--execute", "--timeout=1.5"], "must be a non-negative integer, got '1.5'"),
+        (["demo.ipynb", "--execute", "--parameters=[1]"], "must be a JSON object"),
+        (["demo.ipynb", "--execute", '--parameters={"class": 1}'], "not keywords"),
+        (["demo.txt"], r"\.ipynb, got demo\.txt"),
+        (["demo.ipynb", "demo.rst"], "demo.rst"),
+        (["demo.ipynb", "demo.ipynb"], "demo.ipynb"),
+    ],
+)
+def test_parse_args_invalid(capsys, argv: list[str], message: str):
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args(argv)
+    assert excinfo.value.code == 2
+    assert re.search(message, capsys.readouterr().err)
 
 
 def make_kernel_reply(result: dict) -> dict:
@@ -222,7 +266,7 @@ def step_info_context(path_tmp: Path, monkeypatch) -> StepInfo:
     monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
     monkeypatch.chdir(path_tmp)
     declared = StepInfo(
-        "sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --step-info info.json",
+        "sn-convert-jupyter sub/demo.ipynb sub/demo.md --step-info info.json",
         inp=["sub/demo.ipynb"],
         out=["sub/demo.md", "info.json"],
     )
@@ -298,7 +342,7 @@ def test_main_binary_output(path_tmp: Path, monkeypatch):
     path_nb = path_tmp / "demo.ipynb"
     nbformat.write(v4.new_notebook(cells=[v4.new_code_cell("pass")]), path_nb)
     monkeypatch.setattr("nbconvert.exporters.get_exporter", lambda to: FakeBinaryExporter)
-    main([path_nb, path_tmp / "demo.pdf", "--to", "pdf"])
+    main([path_nb, path_tmp / "demo.pdf"])
     assert (path_tmp / "demo.pdf").read_bytes() == b"%PDF-fake\r\n\x00\xff"
 
 
@@ -309,10 +353,27 @@ def test_main_html_title(path_tmp: Path):
     assert "<title>demo</title>" in (path_tmp / "out" / "demo.html").read_text()
 
 
+def test_main_without_dest(path_tmp: Path):
+    path_nb = path_tmp / "demo.ipynb"
+    nbformat.write(v4.new_notebook(cells=[v4.new_markdown_cell("# Hello")]), path_nb)
+    main([path_nb])
+    assert "<title>demo</title>" in (path_tmp / "demo.html").read_text()
+
+
+def test_main_step_info_outside_stepup(path_tmp: Path, monkeypatch):
+    monkeypatch.delenv("STEPUP_JOB_I", raising=False)
+    monkeypatch.delenv("STEPUP_DIRECTOR_SOCKET", raising=False)
+    path_nb = path_tmp / "demo.ipynb"
+    nbformat.write(v4.new_notebook(cells=[v4.new_code_cell("pass")]), path_nb)
+    with pytest.raises(UsageError, match="--step-info can only be used in a step of StepUp"):
+        main([path_nb, "--step-info", path_tmp / "info.json"])
+    assert not (path_tmp / "demo.html").exists()
+
+
 def test_main_latex_no_date(path_tmp: Path):
     path_nb = path_tmp / "demo.ipynb"
     nbformat.write(v4.new_notebook(cells=[v4.new_markdown_cell("# Hello")]), path_nb)
-    main([path_nb, path_tmp / "demo.tex", "--to", "latex"])
+    main([path_nb, path_tmp / "demo.tex"])
     assert "\\date{}" in (path_tmp / "demo.tex").read_text()
 
 
@@ -321,7 +382,7 @@ def test_main_latex_date_from_metadata(path_tmp: Path):
     notebook = v4.new_notebook(cells=[v4.new_markdown_cell("# Hello")])
     notebook.metadata.date = "1 April 2024"
     nbformat.write(notebook, path_nb)
-    main([path_nb, path_tmp / "demo.tex", "--to", "latex"])
+    main([path_nb, path_tmp / "demo.tex"])
     assert "\\date{1 April 2024}" in (path_tmp / "demo.tex").read_text()
 
 
@@ -341,20 +402,20 @@ def make_notebook_with_figure(path_nb: Path):
 
 
 @pytest.mark.parametrize(
-    ("to", "ext", "reference"),
+    ("ext", "reference"),
     [
-        ("markdown", "md", "![png](demo_md_files/output_1_0.png)"),
-        ("latex", "tex", "{demo_tex_files/output_1_0.png}"),
+        ("md", "![png](demo_md_files/output_1_0.png)"),
+        ("tex", "{demo_tex_files/output_1_0.png}"),
     ],
 )
-def test_main_extracted_figures(path_tmp: Path, monkeypatch, to: str, ext: str, reference: str):
+def test_main_extracted_figures(path_tmp: Path, monkeypatch, ext: str, reference: str):
     path_nb = path_tmp / "demo.ipynb"
     make_notebook_with_figure(path_nb)
     amended = []
     monkeypatch.setattr(
         "stepup.notebook.convert_jupyter.amend", lambda out: amended.extend(map(str, out))
     )
-    main([path_nb, path_tmp / "out" / f"demo.{ext}", "--to", to])
+    main([path_nb, path_tmp / "out" / f"demo.{ext}"])
     assert reference in (path_tmp / "out" / f"demo.{ext}").read_text()
     path_figure = path_tmp / "out" / f"demo_{ext}_files" / "output_1_0.png"
     assert path_figure.read_bytes() == PNG_DATA
@@ -365,7 +426,7 @@ def test_main_extracted_attachment(path_tmp: Path, monkeypatch):
     path_nb = path_tmp / "demo.ipynb"
     make_notebook_with_figure(path_nb)
     monkeypatch.setattr("stepup.notebook.convert_jupyter.amend", lambda out: None)
-    main([path_nb, path_tmp / "demo.md", "--to", "markdown"])
+    main([path_nb, path_tmp / "demo.md"])
     assert "![logo](demo_md_files/logo.png)" in (path_tmp / "demo.md").read_text()
     assert (path_tmp / "demo_md_files" / "logo.png").read_bytes() == PNG_DATA
 
@@ -435,7 +496,7 @@ def test_main_cell_error(path_tmp: Path):
     path_nb = path_tmp / "fail.ipynb"
     write_failing_notebook(path_nb, "1 / 0")
     path_out = path_tmp / "out" / "fail.ipynb"
-    stderr = run_failing_tool(path_nb, path_out, "--to", "notebook", "--execute")
+    stderr = run_failing_tool(path_nb, path_out, "--execute")
     assert "ZeroDivisionError" in stderr
     cells = nbformat.read(path_out, as_version=4).cells
     assert cells[0].outputs[0].text == "first result\n"

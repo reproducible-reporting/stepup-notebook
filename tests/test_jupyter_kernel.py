@@ -84,7 +84,7 @@ def test_convert_jupyter_transport(path_tmp: Path):
     path_nb = path_tmp / "transport.ipynb"
     write_transport_notebook(path_nb)
     path_out = path_tmp / "transport.md"
-    run_tool("sn-convert-jupyter", path_nb, path_out, "--to", "markdown", "--execute")
+    run_tool("sn-convert-jupyter", path_nb, path_out, "--execute")
     assert f"transport: {TRANSPORT}" in path_out.read_text(encoding="utf-8")
 
 
@@ -121,5 +121,5 @@ def test_convert_jupyter_ignores_installed_kernelspec(path_tmp: Path):
         write(notebook, fh)
     path_out = path_tmp / "prefix.md"
     env = os.environ | {"JUPYTER_PATH": str(path_tmp / "jupyter")}
-    run_tool("sn-convert-jupyter", path_nb, path_out, "--to", "markdown", "--execute", env=env)
+    run_tool("sn-convert-jupyter", path_nb, path_out, "--execute", env=env)
     assert f"prefix: {sys.prefix}" in path_out.read_text(encoding="utf-8")

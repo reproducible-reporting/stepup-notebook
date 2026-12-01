@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:demo.ipynb
-             product   step:sn-convert-jupyter demo.ipynb demo.pdf --to pdf --execute
+             product   step:sn-convert-jupyter demo.ipynb demo.pdf --execute
 
 file:demo.ipynb
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter demo.ipynb demo.pdf --to pdf --execute
+                sink   step:sn-convert-jupyter demo.ipynb demo.pdf --execute
 
-step:sn-convert-jupyter demo.ipynb demo.pdf --to pdf --execute
+step:sn-convert-jupyter demo.ipynb demo.pdf --execute
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -32,5 +32,5 @@ step:sn-convert-jupyter demo.ipynb demo.pdf --to pdf --execute
 
 file:demo.pdf
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.pdf --to pdf --execute
-              source   step:sn-convert-jupyter demo.ipynb demo.pdf --to pdf --execute
+             creator   step:sn-convert-jupyter demo.ipynb demo.pdf --execute
+              source   step:sn-convert-jupyter demo.ipynb demo.pdf --execute

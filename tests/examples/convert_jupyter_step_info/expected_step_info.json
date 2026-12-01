@@ -1,5 +1,5 @@
 {
-  "command": "sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json",
+  "command": "sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json",
   "inp": [
     "sub/data.txt",
     "sub/demo.ipynb",

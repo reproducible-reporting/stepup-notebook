@@ -7,7 +7,7 @@ so that `stepup config` lists them and checks their values.
 """
 
 from stepup.core.env_vars import EnvVarInfo, EnvVarRegistry
-from stepup.core.exceptions import StepUpError
+from stepup.core.exceptions import ConfigError
 
 __all__ = ("env_vars", "parse_timeout")
 
@@ -28,7 +28,7 @@ def parse_timeout(value: str) -> int | None:
 
     Raises
     ------
-    StepUpError
+    ConfigError
         If the value is not a non-negative integer.
     """
     value = value.strip()
@@ -37,9 +37,9 @@ def parse_timeout(value: str) -> int | None:
     try:
         timeout = int(value)
     except ValueError as exc:
-        raise StepUpError(f"must be a non-negative integer, got {value!r}") from exc
+        raise ConfigError(f"must be a non-negative integer, got {value!r}") from exc
     if timeout < 0:
-        raise StepUpError(f"must be a non-negative integer, got {value!r}")
+        raise ConfigError(f"must be a non-negative integer, got {value!r}")
     return None if timeout == 0 else timeout
 
 

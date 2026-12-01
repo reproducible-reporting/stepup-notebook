@@ -16,24 +16,24 @@ step:./plan.py
              product   file:sub/data.txt
              product   file:sub/demo.ipynb
              product   file:sub/helper.py
-             product   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+             product   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
 
 file:sub/data.txt
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+                sink   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
 
 file:sub/demo.ipynb
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+                sink   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
 
 file:sub/helper.py
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+                sink   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
 
-step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -52,20 +52,20 @@ step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --ste
 
 file:current_step_info.json
                state = BUILT
-             creator   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
-              source   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+             creator   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
+              source   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
 
 file:sub/demo.md
                state = BUILT
-             creator   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
-              source   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+             creator   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
+              source   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
 
 file:sub/result.txt
                state = BUILT
-             creator   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
-              source   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+             creator   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
+              source   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
 
 file:sub/demo_md_files/output_2_0.png
                state = BUILT
-             creator   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
-              source   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --to markdown --execute --step-info=current_step_info.json
+             creator   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json
+              source   step:sn-convert-jupyter sub/demo.ipynb sub/demo.md --execute --step-info=current_step_info.json

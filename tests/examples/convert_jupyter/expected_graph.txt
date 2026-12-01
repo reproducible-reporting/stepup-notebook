@@ -16,24 +16,24 @@ step:./plan.py
              product   file:data.json
              product   file:demo.ipynb
              product   file:points.txt
-             product   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
+             product   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
 
 file:data.json
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
+                sink   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
 
 file:demo.ipynb
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
+                sink   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
 
 file:points.txt
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
+                sink   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
 
-step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
+step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -50,15 +50,15 @@ step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{
 
 file:demo.html
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
-              source   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
+             creator   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
+              source   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
 
 file:plot.png
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
-              source   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
+             creator   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
+              source   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
 
 file:result.txt
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
-              source   step:sn-convert-jupyter demo.ipynb demo.html --to html --execute --parameters='{"dpi": 50}'
+             creator   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'
+              source   step:sn-convert-jupyter demo.ipynb demo.html --execute --parameters='{"dpi": 50}'

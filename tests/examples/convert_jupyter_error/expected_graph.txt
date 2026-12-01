@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:fail.ipynb
-             product   step:sn-convert-jupyter fail.ipynb fail.html --to html --execute
+             product   step:sn-convert-jupyter fail.ipynb fail.html --execute
 
 file:fail.ipynb
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter fail.ipynb fail.html --to html --execute
+                sink   step:sn-convert-jupyter fail.ipynb fail.html --execute
 
-step:sn-convert-jupyter fail.ipynb fail.html --to html --execute
+step:sn-convert-jupyter fail.ipynb fail.html --execute
                state = FAILED
                 need = DEFAULT
              creator   step:./plan.py
@@ -31,5 +31,5 @@ step:sn-convert-jupyter fail.ipynb fail.html --to html --execute
 
 file:fail.html
                state = OUTDATED
-             creator   step:sn-convert-jupyter fail.ipynb fail.html --to html --execute
-              source   step:sn-convert-jupyter fail.ipynb fail.html --to html --execute
+             creator   step:sn-convert-jupyter fail.ipynb fail.html --execute
+              source   step:sn-convert-jupyter fail.ipynb fail.html --execute

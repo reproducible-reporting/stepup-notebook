@@ -14,14 +14,14 @@ step:./plan.py
              creator   root:
               source   file:plan.py
              product   file:slow.ipynb
-             product   step:sn-convert-jupyter slow.ipynb slow.html --to html --execute --timeout=1
+             product   step:sn-convert-jupyter slow.ipynb slow.html --execute --timeout=1
 
 file:slow.ipynb
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter slow.ipynb slow.html --to html --execute --timeout=1
+                sink   step:sn-convert-jupyter slow.ipynb slow.html --execute --timeout=1
 
-step:sn-convert-jupyter slow.ipynb slow.html --to html --execute --timeout=1
+step:sn-convert-jupyter slow.ipynb slow.html --execute --timeout=1
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -34,10 +34,10 @@ step:sn-convert-jupyter slow.ipynb slow.html --to html --execute --timeout=1
 
 file:result.txt
                state = BUILT
-             creator   step:sn-convert-jupyter slow.ipynb slow.html --to html --execute --timeout=1
-              source   step:sn-convert-jupyter slow.ipynb slow.html --to html --execute --timeout=1
+             creator   step:sn-convert-jupyter slow.ipynb slow.html --execute --timeout=1
+              source   step:sn-convert-jupyter slow.ipynb slow.html --execute --timeout=1
 
 file:slow.html
                state = BUILT
-             creator   step:sn-convert-jupyter slow.ipynb slow.html --to html --execute --timeout=1
-              source   step:sn-convert-jupyter slow.ipynb slow.html --to html --execute --timeout=1
+             creator   step:sn-convert-jupyter slow.ipynb slow.html --execute --timeout=1
+              source   step:sn-convert-jupyter slow.ipynb slow.html --execute --timeout=1

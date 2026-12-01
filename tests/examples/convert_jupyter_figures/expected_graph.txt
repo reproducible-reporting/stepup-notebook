@@ -15,22 +15,22 @@ step:./plan.py
               source   file:plan.py
              product   file:count.txt
              product   file:demo.ipynb
-             product   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
-             product   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
+             product   step:sn-convert-jupyter demo.ipynb demo.md --execute
+             product   step:sn-convert-jupyter demo.ipynb demo.tex --execute
 
 file:count.txt
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
-                sink   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
+                sink   step:sn-convert-jupyter demo.ipynb demo.md --execute
+                sink   step:sn-convert-jupyter demo.ipynb demo.tex --execute
 
 file:demo.ipynb
                state = CONFIRMED
              creator   step:./plan.py
-                sink   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
-                sink   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
+                sink   step:sn-convert-jupyter demo.ipynb demo.md --execute
+                sink   step:sn-convert-jupyter demo.ipynb demo.tex --execute
 
-step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
+step:sn-convert-jupyter demo.ipynb demo.md --execute
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -46,10 +46,10 @@ step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
 
 file:demo.md
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
-              source   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
+             creator   step:sn-convert-jupyter demo.ipynb demo.md --execute
+              source   step:sn-convert-jupyter demo.ipynb demo.md --execute
 
-step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
+step:sn-convert-jupyter demo.ipynb demo.tex --execute
                state = SUCCEEDED
                 need = DEFAULT
            using_env = STEPUP_PATH_FILTER [dynamic]
@@ -65,25 +65,25 @@ step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
 
 file:demo.tex
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
-              source   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
+             creator   step:sn-convert-jupyter demo.ipynb demo.tex --execute
+              source   step:sn-convert-jupyter demo.ipynb demo.tex --execute
 
 file:demo_md_files/output_2_0.png
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
-              source   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
+             creator   step:sn-convert-jupyter demo.ipynb demo.md --execute
+              source   step:sn-convert-jupyter demo.ipynb demo.md --execute
 
 file:demo_md_files/output_2_1.png
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
-              source   step:sn-convert-jupyter demo.ipynb demo.md --to markdown --execute
+             creator   step:sn-convert-jupyter demo.ipynb demo.md --execute
+              source   step:sn-convert-jupyter demo.ipynb demo.md --execute
 
 file:demo_tex_files/output_2_0.png
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
-              source   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
+             creator   step:sn-convert-jupyter demo.ipynb demo.tex --execute
+              source   step:sn-convert-jupyter demo.ipynb demo.tex --execute
 
 file:demo_tex_files/output_2_1.png
                state = BUILT
-             creator   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
-              source   step:sn-convert-jupyter demo.ipynb demo.tex --to latex --execute
+             creator   step:sn-convert-jupyter demo.ipynb demo.tex --execute
+              source   step:sn-convert-jupyter demo.ipynb demo.tex --execute

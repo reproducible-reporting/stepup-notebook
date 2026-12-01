@@ -19,7 +19,27 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 ## [Unreleased][]
 
-(no changes yet)
+### Changed
+
+- `convert_jupyter()` and `sn-convert-jupyter` no longer execute a notebook by default.
+  Pass `execute=True` to `convert_jupyter()`, or `--execute` to `sn-convert-jupyter`.
+- The `step_info` argument of `convert_jupyter()` is renamed to `path_step_info`.
+- `convert_jupyter()` raises a `StepUpError` for invalid `parameters` or `timeout`,
+  and a `PathError` for a notebook without the extension `.ipynb`,
+  instead of a `ValueError` or `TypeError`.
+  Both are subclasses of `ValueError`.
+- `convert_jupyter()` rejects `parameters` and `timeout` without `execute=True`,
+  instead of ignoring `timeout` and inserting the parameters in a notebook that is not executed.
+- `convert_jupyter()` accepts any mapping as `parameters`, not only a `dict`.
+- The command line of `sn-convert-jupyter` resembles the arguments of `convert_jupyter()`.
+  It has the form `sn-convert-jupyter NOTEBOOK [DEST]`,
+  where the optional `DEST` has the same meaning as the `dest` argument of `convert_jupyter()`,
+  so that the extension of the output file selects the format.
+  The option `--to` is removed.
+- `sn-convert-jupyter` reports invalid arguments as a usage error, without a traceback.
+- `sn-convert-jupyter --step-info` fails before executing the notebook
+  when it does not run in a step of StepUp.
+- An invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT` raises a `ConfigError` instead of a `StepUpError`.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 

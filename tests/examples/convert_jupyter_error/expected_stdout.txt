@@ -2,10 +2,10 @@
    PHASE │ build
    START │ ./plan.py
  SUCCESS │ ./plan.py
-   START │ sn-convert-jupyter fail.ipynb fail.html --to html --execute
-    FAIL │ sn-convert-jupyter fail.ipynb fail.html --to html --execute
+   START │ sn-convert-jupyter fail.ipynb fail.html --execute
+    FAIL │ sn-convert-jupyter fail.ipynb fail.html --execute
 ──────────────────────────────── Failed command ────────────────────────────────
-sn-convert-jupyter fail.ipynb fail.html --to html --execute  # exit=1
+sn-convert-jupyter fail.ipynb fail.html --execute  # exit=1
 ──────────────────────────────── Standard error ────────────────────────────────
 (stripped)
 ────────────────────────────────────────────────────────────────────────────────

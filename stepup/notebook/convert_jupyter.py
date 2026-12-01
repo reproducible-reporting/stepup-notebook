@@ -5,20 +5,25 @@
 import argparse
 import asyncio
 import copy
-import json
-import keyword
 import os
 import sys
 from collections.abc import Sequence
 
 # StepUp is imported before the optional Jupyter packages,
 # so that StepUp's short traceback is in place when one of them is missing.
-from stepup.core.api import amend, get_amended_info, get_info
+from stepup.core.api import amend, get_amended_info, get_info, get_job_i
 from stepup.core.cattrs import json_converter
-from stepup.core.exceptions import InputNotFoundError, StepUpError, UsageError
+from stepup.core.exceptions import (
+    ConfigError,
+    InputNotFoundError,
+    PathError,
+    StepUpError,
+    UsageError,
+)
 from stepup.core.extapi import child_env
 from stepup.core.path import Path
 from stepup.core.stepinfo import StepInfo, dump_step_info
+from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
 from stepup.notebook.env_vars import parse_timeout
 
 try:
@@ -49,14 +54,17 @@ KERNEL_QUERY_EXPRESSION = "_stepup_finish()"
 def main(argv: Sequence[str] | None = None):
     """Main program."""
     args = parse_args(argv)
-
-    if not args.path_nb.endswith(".ipynb"):
-        raise ValueError("The notebook file must have extension .ipynb")
+    # Outside a step, the dependencies declared in the plan are unknown,
+    # so a step info file would be incomplete.
+    # This is checked before the notebook is executed, which may take long.
+    if args.path_step_info is not None and get_job_i() < 0:
+        raise UsageError("sn-convert-jupyter --step-info can only be used in a step of StepUp.")
+    to = FORMATS[args.path_out.suffix]
 
     notebook = read(args.path_nb, as_version=4)
 
     if args.parameters is not None:
-        inject_parameters(notebook, load_parameters(args.parameters))
+        inject_parameters(notebook, args.parameters)
 
     kernel_info = None
     if args.execute:
@@ -66,19 +74,19 @@ def main(argv: Sequence[str] | None = None):
         try:
             kernel_info = execute_notebook(notebook, Path(args.path_nb).parent.normpath(), timeout)
         except CellExecutionError:
-            write_output(notebook, args.path_nb, args.to, args.path_out)
+            write_output(notebook, args.path_nb, to, args.path_out)
             raise
         except CellTimeoutError as exc:
-            write_output(notebook, args.path_nb, args.to, args.path_out)
+            write_output(notebook, args.path_nb, to, args.path_out)
             raise RuntimeError(
                 f"A cell in {args.path_nb} exceeded the timeout of {timeout} s. "
                 f"Tag the cell with '{NO_TIMEOUT_TAG}' to disable its timeout, "
                 "or change the timeout with the 'timeout' argument of convert_jupyter() "
                 "or the STEPUP_NOTEBOOK_CELL_TIMEOUT environment variable."
             ) from exc
-    write_output(notebook, args.path_nb, args.to, args.path_out)
-    if args.step_info is not None:
-        write_step_info(args.step_info, kernel_info)
+    write_output(notebook, args.path_nb, to, args.path_out)
+    if args.path_step_info is not None:
+        write_step_info(args.path_step_info, kernel_info)
 
 
 def execute_notebook(notebook: NotebookNode, dir_nb: Path, timeout: int | None) -> StepInfo:
@@ -353,44 +361,82 @@ def write_output(notebook: NotebookNode, path_nb: str, to: str, path_out: str):
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse command-line arguments."""
+    """Parse and check the command-line arguments.
+
+    Returns
+    -------
+    args
+        The arguments, with the output file derived from `DEST` in `path_out`.
+    """
     parser = argparse.ArgumentParser(
         prog="sn-convert-jupyter",
-        description="Convert a Jupyter notebook using the nbconvert Python API.",
+        description="Convert a Jupyter notebook, optionally after executing its cells.",
     )
-    parser.add_argument("path_nb", help="The input Jupyter notebook (.ipynb).")
-    parser.add_argument("path_out", help="The output file.")
+    parser.add_argument("path_nb", metavar="NOTEBOOK", help="The input Jupyter notebook (.ipynb).")
     parser.add_argument(
-        "--to",
-        default="html",
-        help="The output format (html, pdf, latex, markdown, etc.). Default: html",
+        "dest",
+        metavar="DEST",
+        nargs="?",
+        default=None,
+        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        "The output is an HTML file, unless DEST is a file with extension "
+        f"{', '.join(ext for ext in FORMATS if ext != '.html')}, "
+        "which selects the output format.",
     )
     parser.add_argument(
         "--execute",
         action="store_true",
-        help="Execute the notebook before conversion.",
+        help="Execute the notebook before conversion. "
+        "Otherwise, it is converted with the outputs stored in the notebook.",
     )
     parser.add_argument(
         "--parameters",
-        type=str,
-        help="Arguments to pass to the notebook as a literal JSON string.",
+        type=parse_parameters_option,
+        help="Arguments to pass to the notebook as a JSON object. Requires --execute.",
     )
     parser.add_argument(
         "--timeout",
-        type=int,
-        default=None,
+        type=parse_timeout_option,
         help="The timeout in seconds for executing a single cell. "
         "0 disables the timeout. "
         "The default is ${STEPUP_NOTEBOOK_CELL_TIMEOUT} or no timeout if the variable is unset. "
-        f"Cells tagged {NO_TIMEOUT_TAG} never time out.",
+        f"Cells tagged {NO_TIMEOUT_TAG} never time out. "
+        "Requires --execute.",
     )
     parser.add_argument(
         "--step-info",
+        dest="path_step_info",
+        metavar="PATH",
         help="Write all inputs and outputs of the step to this file, "
         "including those amended by the notebook. "
         "Only possible in a step of StepUp.",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if not args.execute:
+        for option in "parameters", "timeout":
+            if getattr(args, option) is not None:
+                parser.error(f"--{option} requires --execute")
+    try:
+        args.path_out = make_path_out_nb(args.path_nb, args.dest)
+    except PathError as exc:
+        parser.error(str(exc))
+    return args
+
+
+def parse_parameters_option(value: str) -> dict:
+    """Convert the value of the `--parameters` option, see `load_parameters`."""
+    try:
+        return load_parameters(value)
+    except StepUpError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
+def parse_timeout_option(value: str) -> int:
+    """Convert the value of the `--timeout` option to a non-negative number of seconds."""
+    try:
+        return check_timeout(int(value))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"must be a non-negative integer, got {value!r}") from exc
 
 
 def inject_parameters(notebook: NotebookNode, parameters: dict):
@@ -405,19 +451,12 @@ def inject_parameters(notebook: NotebookNode, parameters: dict):
     notebook
         The notebook, which is modified in place.
     parameters
-        The parameters to assign, as loaded with `load_parameters`.
-
-    Raises
-    ------
-    ValueError
-        When a key is not a valid Python identifier or is a keyword.
+        The parameters to assign, as returned by `load_parameters`.
     """
     param_lines = [
         "# This cell is automatically generated by sn-convert-jupyter to inject parameters."
     ]
     for name, value in parameters.items():
-        if not (isinstance(name, str) and name.isidentifier()) or keyword.iskeyword(name):
-            raise ValueError(f"A parameter name must be a Python identifier, got {name!r}.")
         # The repr of a value loaded from JSON is a Python literal with the same value.
         param_lines.append(f"{name} = {value!r}")
     cell_id = "sn-convert-jupyter-inject-parameters"
@@ -434,44 +473,13 @@ def inject_parameters(notebook: NotebookNode, parameters: dict):
     notebook.cells.insert(0, param_cell)
 
 
-def load_parameters(parameters_str: str) -> dict:
-    """Load the parameters of a notebook from a JSON object.
-
-    Parameters
-    ----------
-    parameters_str
-        A JSON object whose keys are the names of the parameters.
-
-    Returns
-    -------
-    parameters
-        The parameters, whose values are JSON values without NaN or infinity.
-
-    Raises
-    ------
-    ValueError
-        When the string is not valid JSON or contains NaN or infinity,
-        which have no Python literal.
-    TypeError
-        When the JSON value is not an object.
-    """
-
-    def reject_constant(constant: str):
-        raise ValueError(f"A parameter value cannot be {constant}.")
-
-    parameters = json.loads(parameters_str, parse_constant=reject_constant)
-    if not isinstance(parameters, dict):
-        raise TypeError(f"The parameters must be a JSON object, got {parameters_str}.")
-    return parameters
-
-
 def resolve_timeout(timeout: int | None) -> int | None:
     """Combine the `--timeout` option with the `STEPUP_NOTEBOOK_CELL_TIMEOUT` environment variable.
 
     Parameters
     ----------
     timeout
-        The value of the `--timeout` option, or `None` if it was not given.
+        The non-negative value of the `--timeout` option, or `None` if it was not given.
 
     Returns
     -------
@@ -480,10 +488,8 @@ def resolve_timeout(timeout: int | None) -> int | None:
 
     Raises
     ------
-    StepUpError
+    ConfigError
         When the option is not given and the environment variable is invalid.
-    ValueError
-        When the option is negative.
     """
     if timeout is None:
         # Not read with getenv from StepUp Core, which would make it a step dependency.
@@ -491,10 +497,8 @@ def resolve_timeout(timeout: int | None) -> int | None:
         # so changing it should not cause notebooks to be executed again.
         try:
             return parse_timeout(os.environ.get("STEPUP_NOTEBOOK_CELL_TIMEOUT", ""))
-        except ValueError as exc:
-            raise StepUpError(f"Invalid value of STEPUP_NOTEBOOK_CELL_TIMEOUT: {exc}") from exc
-    if timeout < 0:
-        raise ValueError(f"The timeout must be a non-negative integer, got {timeout}")
+        except ConfigError as exc:
+            raise ConfigError(f"Invalid value of STEPUP_NOTEBOOK_CELL_TIMEOUT: {exc}") from exc
     return None if timeout == 0 else timeout
 
 
