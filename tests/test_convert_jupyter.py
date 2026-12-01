@@ -198,7 +198,7 @@ def test_parse_args_step_info():
         (["demo.ipynb", "--execute", "--timeout=1.5"], "must be a non-negative integer, got '1.5'"),
         (["demo.ipynb", "--execute", "--parameters=[1]"], "must be a JSON object"),
         (["demo.ipynb", "--execute", '--parameters={"class": 1}'], "not keywords"),
-        (["demo.txt"], r"\.ipynb, got demo\.txt"),
+        (["demo.txt"], r"`notebook` must have the extension `\.ipynb`, got demo\.txt"),
         (["demo.ipynb", "demo.rst"], "demo.rst"),
         (["demo.ipynb", "demo.ipynb"], "demo.ipynb"),
     ],

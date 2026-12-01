@@ -47,6 +47,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - An invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT` raises a `ConfigError` instead of a `StepUpError`.
 - `convert_jupyter()` and `sn-convert-jupyter` recognize the extensions of the notebook
   and of the output file in any case, e.g. `Demo.IPYNB` and `out.MD`.
+- The error message for a notebook without the extension `.ipynb`
+  names the argument of `convert_jupyter()` or `sn-convert-jupyter`,
+  and is worded as in StepUp Core.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 

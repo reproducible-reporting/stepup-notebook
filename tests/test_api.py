@@ -89,7 +89,9 @@ def test_convert_jupyter_unsupported_dest(run_calls: list[RunCall], dest: str):
 
 
 def test_convert_jupyter_wrong_notebook_extension(run_calls: list[RunCall]):
-    with pytest.raises(PathError, match=r"\.ipynb, got demo\.py"):
+    with pytest.raises(
+        PathError, match=r"`path_nb` must have the extension `\.ipynb`, got demo\.py"
+    ):
         convert_jupyter("demo.py")
     assert run_calls == []
 

@@ -21,7 +21,7 @@ from stepup.core.exceptions import (
     UsageError,
 )
 from stepup.core.extapi import child_env
-from stepup.core.path import Path, lower_suffix
+from stepup.core.path import Path, check_suffix, lower_suffix
 from stepup.core.stepinfo import StepInfo, dump_step_info
 from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
 from stepup.notebook.env_vars import parse_timeout
@@ -416,6 +416,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if getattr(args, option) is not None:
                 parser.error(f"--{option} requires --execute")
     try:
+        check_suffix(args.notebook, ".ipynb", "notebook")
         args.path_out = make_path_out_nb(args.notebook, args.dest)
     except PathError as exc:
         parser.error(str(exc))
