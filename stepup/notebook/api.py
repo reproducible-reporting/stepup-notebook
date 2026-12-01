@@ -23,10 +23,10 @@ def convert_jupyter(
     env: str | Iterable[str] = (),
     out: StrPath | Iterable[StrPath] = (),
     vol: StrPath | Iterable[StrPath] = (),
-    path_step_info: StrPath | None = None,
     execute: bool = False,
-    parameters: Mapping[str, Any] | None = None,
     timeout: int | None = None,
+    parameters: Mapping[str, Any] | None = None,
+    path_step_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -68,18 +68,16 @@ def convert_jupyter(
         One or more volatile files produced by the notebook.
         You can also declare them with `amend(vol=...)` in the notebook.
         See `stepup.core.api.step()` for details.
-    path_step_info
-        A JSON file to which all inputs and outputs of the step are written
-        when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
-        It includes the dependencies amended by the notebook,
-        the local modules imported by the notebook,
-        and the figures written to separate files for the Markdown and LaTeX formats.
-        The file is an output of the step, but it does not list itself.
-        Pass it to `make_inventory()` of StepUp Data to archive these files,
-        e.g. to share a notebook together with the data and modules it uses.
     execute
         When `True`, the notebook is executed before conversion.
         Otherwise, it is converted with the outputs stored in the notebook.
+    timeout
+        The timeout in seconds for the execution of a single cell.
+        `0` disables the timeout.
+        Defaults to `${STEPUP_NOTEBOOK_CELL_TIMEOUT}` or no timeout if the variable is unset.
+        Changing `STEPUP_NOTEBOOK_CELL_TIMEOUT` does not cause notebooks to be executed again.
+        Cells tagged `stepup-no-timeout` never time out.
+        Only allowed when `execute` is `True`.
     parameters
         Arguments to pass to the notebook as a JSON-serializable mapping,
         whose keys are valid Python identifiers and not keywords.
@@ -90,13 +88,15 @@ def convert_jupyter(
         When the notebook has no cell tagged `parameters`,
         the new cell is inserted at the top of the notebook and a warning is printed.
         Only allowed when `execute` is `True`.
-    timeout
-        The timeout in seconds for the execution of a single cell.
-        `0` disables the timeout.
-        Defaults to `${STEPUP_NOTEBOOK_CELL_TIMEOUT}` or no timeout if the variable is unset.
-        Changing `STEPUP_NOTEBOOK_CELL_TIMEOUT` does not cause notebooks to be executed again.
-        Cells tagged `stepup-no-timeout` never time out.
-        Only allowed when `execute` is `True`.
+    path_step_info
+        A JSON file to which all inputs and outputs of the step are written
+        when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
+        It includes the dependencies amended by the notebook,
+        the local modules imported by the notebook,
+        and the figures written to separate files for the Markdown and LaTeX formats.
+        The file is an output of the step, but it does not list itself.
+        Pass it to `make_inventory()` of StepUp Data to archive these files,
+        e.g. to share a notebook together with the data and modules it uses.
     optional
         When `True`, the step is only executed when needed by other steps.
     resources

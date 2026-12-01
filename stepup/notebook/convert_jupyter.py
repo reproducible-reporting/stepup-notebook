@@ -389,11 +389,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "Otherwise, it is converted with the outputs stored in the notebook.",
     )
     parser.add_argument(
-        "--parameters",
-        type=parse_parameters_option,
-        help="Arguments to pass to the notebook as a JSON object. Requires --execute.",
-    )
-    parser.add_argument(
         "--timeout",
         type=parse_timeout_option,
         help="The timeout in seconds for executing a single cell. "
@@ -401,6 +396,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "The default is ${STEPUP_NOTEBOOK_CELL_TIMEOUT} or no timeout if the variable is unset. "
         f"Cells tagged {NO_TIMEOUT_TAG} never time out. "
         "Requires --execute.",
+    )
+    parser.add_argument(
+        "--parameters",
+        type=parse_parameters_option,
+        help="Arguments to pass to the notebook as a JSON object. Requires --execute.",
     )
     parser.add_argument(
         "--step-info",
