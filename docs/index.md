@@ -10,9 +10,6 @@ SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 SPDX-License-Identifier: CC-BY-SA-4.0
 -->
 
-<!-- The front matter sets the HTML title of the page, not a second heading. -->
-<!-- pyml disable-num-lines 3 single-title -->
-
 # StepUp Notebook: Jupyter Notebooks as Build Steps
 
 <!-- snipwise.md BEGIN abstract -->
