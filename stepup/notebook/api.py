@@ -125,7 +125,7 @@ def convert_jupyter(
 
     Notes
     -----
-    Environment variables in `path_nb`, `dest` and `path_info` are substituted immediately,
+    Environment variables in all path arguments are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
