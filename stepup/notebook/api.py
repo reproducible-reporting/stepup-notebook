@@ -129,9 +129,9 @@ def convert_jupyter(
     """
     if not execute:
         if parameters is not None:
-            raise StepUpError("parameters can only be given when execute is True.")
+            raise StepUpError("`parameters` can only be given when `execute` is True.")
         if timeout is not None:
-            raise StepUpError("timeout can only be given when execute is True.")
+            raise StepUpError("`timeout` can only be given when `execute` is True.")
     with subs_env_vars() as subs_env:
         su_path_nb = subs_env(path_nb)
         su_dest = subs_env(dest)

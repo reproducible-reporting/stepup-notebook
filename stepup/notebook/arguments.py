@@ -79,7 +79,7 @@ def check_timeout(timeout: Any) -> int:
         When the timeout is not a non-negative integer, e.g. a float or a boolean.
     """
     if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout < 0:
-        raise StepUpError(f"The timeout must be a non-negative integer, got {timeout!r}.")
+        raise StepUpError(f"`timeout` must be a non-negative integer, got {timeout!r}.")
     return timeout
 
 
@@ -92,7 +92,8 @@ def _check_parameter_names(names: Collection[Any]):
     ]
     if len(invalid) > 0:
         raise StepUpError(
-            f"The names of parameters must be Python identifiers and not keywords, got {invalid!r}."
+            "The names in `parameters` must be Python identifiers and not keywords, "
+            f"got {invalid!r}."
         )
 
 
@@ -117,13 +118,13 @@ def dump_parameters(parameters: Mapping[str, Any]) -> str:
         or when a value cannot be serialized to JSON.
     """
     if not isinstance(parameters, Mapping):
-        raise StepUpError(f"The parameters must be a mapping, got {type(parameters).__name__}.")
+        raise StepUpError(f"`parameters` must be a mapping, got {type(parameters).__name__}.")
     _check_parameter_names(parameters)
     try:
         return json.dumps(dict(parameters), allow_nan=False)
     except (TypeError, ValueError) as exc:
         raise StepUpError(
-            f"The values of parameters must be JSON-serializable, without NaN or infinity: {exc}"
+            f"The values in `parameters` must be JSON-serializable, without NaN or infinity: {exc}"
         ) from exc
 
 
@@ -149,13 +150,13 @@ def load_parameters(parameters_str: str) -> dict[str, Any]:
     """
 
     def reject_constant(constant: str):
-        raise StepUpError(f"A parameter value cannot be {constant}.")
+        raise StepUpError(f"The values in `parameters` cannot be {constant}.")
 
     try:
         parameters = json.loads(parameters_str, parse_constant=reject_constant)
     except json.JSONDecodeError as exc:
-        raise StepUpError(f"The parameters are not valid JSON: {exc}") from exc
+        raise StepUpError(f"`parameters` is not valid JSON: {exc}") from exc
     if not isinstance(parameters, dict):
-        raise StepUpError(f"The parameters must be a JSON object, got {parameters_str}.")
+        raise StepUpError(f"`parameters` must be a JSON object, got {parameters_str!r}.")
     _check_parameter_names(parameters)
     return parameters

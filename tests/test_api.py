@@ -52,14 +52,14 @@ def test_convert_jupyter_timeout_zero(run_calls: list[RunCall]):
 
 
 def test_convert_jupyter_timeout_no_execute(run_calls: list[RunCall]):
-    with pytest.raises(StepUpError, match="timeout can only be given when execute is True"):
+    with pytest.raises(StepUpError, match="`timeout` can only be given when `execute` is True"):
         convert_jupyter("demo.ipynb", timeout=1200)
     assert run_calls == []
 
 
 @pytest.mark.parametrize("timeout", [-1, 1.5, "60", True])
 def test_convert_jupyter_timeout_invalid(run_calls: list[RunCall], timeout):
-    with pytest.raises(StepUpError, match="timeout must be a non-negative integer"):
+    with pytest.raises(StepUpError, match="`timeout` must be a non-negative integer"):
         convert_jupyter("demo.ipynb", execute=True, timeout=timeout)
     assert run_calls == []
 
@@ -105,7 +105,7 @@ def test_convert_jupyter_parameters(run_calls: list[RunCall]):
 
 
 def test_convert_jupyter_parameters_no_execute(run_calls: list[RunCall]):
-    with pytest.raises(StepUpError, match="parameters can only be given when execute is True"):
+    with pytest.raises(StepUpError, match="`parameters` can only be given when `execute` is True"):
         convert_jupyter("demo.ipynb", parameters={"dpi": 50})
     assert run_calls == []
 
@@ -125,7 +125,7 @@ def test_convert_jupyter_parameters_invalid_value(run_calls: list[RunCall], valu
 
 
 def test_convert_jupyter_parameters_not_mapping(run_calls: list[RunCall]):
-    with pytest.raises(StepUpError, match="must be a mapping, got list"):
+    with pytest.raises(StepUpError, match="`parameters` must be a mapping, got list"):
         convert_jupyter("demo.ipynb", execute=True, parameters=[("dpi", 50)])
     assert run_calls == []
 
