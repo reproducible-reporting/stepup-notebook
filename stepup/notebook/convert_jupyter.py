@@ -359,8 +359,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         default=None,
         type=to_slash,
         help="Output destination: omitted, a directory with a trailing slash, or a file. "
-        "The output is an HTML file, unless the destination is a file with extension "
-        f"{', '.join(ext for ext in FORMATS if ext != '.html')}, "
+        "When omitted, the output is written next to the notebook, with the extension .html. "
+        "When it is a directory, the output has the name of the notebook, "
+        "with the extension .html. "
+        f"A file must have the extension {', '.join(list(FORMATS)[:-1])} or {list(FORMATS)[-1]}, "
         "which selects the output format.",
     )
     parser.add_argument(
