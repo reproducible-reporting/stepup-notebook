@@ -38,7 +38,7 @@ def make_path_out_nb(
     path_nb
         The input notebook.
     dest
-        Output destination: `None`, a directory (with a trailing slash) or a file.
+        Output destination: `None`, a directory with a trailing slash, or a file.
         The output is an HTML file, unless `dest` is a file with an extension in `FORMATS`.
     reject_existing_dir
         When `True`, reject a `dest` without a trailing slash that is an existing directory,

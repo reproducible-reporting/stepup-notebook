@@ -380,7 +380,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         nargs="?",
         default=None,
         type=to_slash,
-        help="Output destination: omitted, a directory (with a trailing slash) or a file. "
+        help="Output destination: omitted, a directory with a trailing slash, or a file. "
         "The output is an HTML file, unless the destination is a file with extension "
         f"{', '.join(ext for ext in FORMATS if ext != '.html')}, "
         "which selects the output format.",

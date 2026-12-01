@@ -46,7 +46,7 @@ def convert_jupyter(
     path_nb
         The input Jupyter notebook.
     dest
-        Output destination: `None`, a directory (with a trailing slash) or a file.
+        Output destination: `None`, a directory with a trailing slash, or a file.
         The output is an HTML file, unless `dest` is a file with extension
         `.ipynb`, `.py`, `.md`, `.tex` or `.pdf`, which selects the output format.
         See [Output Formats](usage.md#output-formats) for a description of each format.
