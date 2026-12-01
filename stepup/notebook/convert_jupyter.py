@@ -29,8 +29,9 @@ from stepup.core.extapi import (
 )
 from stepup.core.path import Path, check_extension, lower_extension, to_slash
 from stepup.core.stepinfo import StepInfo
-from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
-from stepup.notebook.env_vars import parse_timeout
+
+from .arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
+from .env_vars import parse_timeout
 
 try:
     from nbclient import NotebookClient
@@ -38,7 +39,7 @@ try:
     from nbconvert import exporters
     from nbformat import NotebookNode, read, v4
 
-    from stepup.notebook.jupyter_kernel import kernel_config
+    from .jupyter_kernel import kernel_config
 except ModuleNotFoundError as exc:
     raise UsageError(
         f"sn-convert-jupyter cannot import {exc.name}. "

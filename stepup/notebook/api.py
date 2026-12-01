@@ -10,7 +10,8 @@ from stepup.core.api import run, shq, subs_env_vars
 from stepup.core.exceptions import StepUpError
 from stepup.core.path import StrPath, check_extension, coerce_paths
 from stepup.core.stepinfo import StepInfo
-from stepup.notebook.arguments import check_timeout, dump_parameters, make_path_out_nb
+
+from .arguments import check_timeout, dump_parameters, make_path_out_nb
 
 __all__ = ("convert_jupyter",)
 
