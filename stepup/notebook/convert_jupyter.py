@@ -354,7 +354,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(
         prog="sn-convert-jupyter",
-        description="Convert a Jupyter notebook, optionally after executing its cells.",
+        description=(
+            "Convert a Jupyter notebook, by default to HTML, optionally after executing its cells."
+        ),
     )
     parser.add_argument("notebook", type=Path, help="The input Jupyter notebook (.ipynb).")
     parser.add_argument(

@@ -144,7 +144,7 @@ def convert_jupyter(
     at the time this function is called, not when the step is executed.
     """
     if not execute and parameters is not None:
-        raise StepUpError("`parameters` can only be given when `execute` is True.")
+        raise StepUpError("`parameters` requires `execute=True`.")
     with subs_env_vars() as subs_env:
         su_path_nb = subs_env(path_nb)
         su_dest = subs_env(dest)

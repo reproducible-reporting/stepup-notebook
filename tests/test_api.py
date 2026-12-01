@@ -137,7 +137,7 @@ def test_convert_jupyter_parameters_quotes(run_calls: list[RunCall]):
 
 
 def test_convert_jupyter_parameters_no_execute(run_calls: list[RunCall]):
-    with pytest.raises(StepUpError, match="`parameters` can only be given when `execute` is True"):
+    with pytest.raises(StepUpError, match="`parameters` requires `execute=True`"):
         convert_jupyter("demo.ipynb", parameters={"dpi": 50})
     assert run_calls == []
 
