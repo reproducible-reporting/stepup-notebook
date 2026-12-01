@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2024 Toon Verstraelen <Toon.Verstraelen@UGent.be>
 # SPDX-License-Identifier: LGPL-3.0-or-later
-"""Wrapper for Jupyter notebook conversion using nbconvert Python API."""
+"""Convert a Jupyter notebook, by default to HTML, optionally after executing its cells."""
 
 import argparse
 import asyncio
@@ -374,6 +374,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--execute",
         action="store_true",
+        default=False,
         help="Execute the notebook before conversion. "
         "Otherwise, it is converted with the outputs stored in the notebook.",
     )
@@ -389,7 +390,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--parameters",
-        help="Arguments to pass to the notebook as a JSON object. Requires --execute.",
+        help="Arguments to pass to the notebook as a JSON object, "
+        "whose keys are Python identifiers and not keywords. "
+        "NaN and infinity are not supported as values. "
+        "Requires --execute.",
     )
     parser.add_argument(
         "--info",

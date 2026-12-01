@@ -369,7 +369,7 @@ def test_main_step_info_outside_stepup(path_tmp: Path, monkeypatch, capsys):
         main([path_nb, "--info", path_tmp / "info.json"])
     assert excinfo.value.code == 1
     assert capsys.readouterr().err == (
-        "sn-convert-jupyter: error: --info can only be used in a step of StepUp.\n"
+        "sn-convert-jupyter: error: `--info` can only be used in a step of StepUp.\n"
     )
     assert not (path_tmp / "demo.html").exists()
 
