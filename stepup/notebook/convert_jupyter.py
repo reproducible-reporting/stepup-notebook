@@ -51,8 +51,8 @@ KERNEL_QUERY_EXPRESSION = "_stepup_finish()"
 """The user expression that the kernel evaluates after `KERNEL_QUERY_CODE`."""
 
 
-def main(argv: Sequence[str] | None = None):
-    """Main program."""
+def main(argv: Sequence[str] | None = None) -> None:
+    """Run the `sn-convert-jupyter` console script."""
     args = parse_args(argv)
     # Outside a step, the dependencies declared in the plan are unknown,
     # so a step info file would be incomplete.
@@ -359,7 +359,7 @@ def write_output(notebook: NotebookNode, path_nb: Path, to: str, path_out: Path)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """Parse and check the command-line arguments.
+    """Parse and check the command-line arguments of `sn-convert-jupyter`.
 
     Returns
     -------
