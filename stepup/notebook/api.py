@@ -3,7 +3,7 @@
 """Application programming interface for StepUp Notebook."""
 
 import shlex
-from collections.abc import Collection, Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from stepup.core.api import run, shq, subs_env_vars
@@ -19,10 +19,10 @@ def convert_jupyter(
     path_nb: StrPath,
     dest: StrPath | None = None,
     *,
-    inp: StrPath | Collection[StrPath] = (),
-    env: str | Collection[str] = (),
-    out: StrPath | Collection[StrPath] = (),
-    vol: StrPath | Collection[StrPath] = (),
+    inp: StrPath | Iterable[StrPath] = (),
+    env: str | Iterable[str] = (),
+    out: StrPath | Iterable[StrPath] = (),
+    vol: StrPath | Iterable[StrPath] = (),
     path_step_info: StrPath | None = None,
     execute: bool = False,
     parameters: Mapping[str, Any] | None = None,
