@@ -12,7 +12,7 @@ from stepup.core.extapi import check_non_negative_int
 from stepup.core.path import StrPath, check_extension, coerce_paths
 from stepup.core.stepinfo import StepInfo
 
-from .arguments import dump_parameters, make_path_out_nb
+from .arguments import NOTEBOOK_EXTENSIONS, dump_parameters, make_path_out_nb
 
 __all__ = ("convert_jupyter",)
 
@@ -46,7 +46,9 @@ def convert_jupyter(
     Parameters
     ----------
     path_nb
-        The input Jupyter notebook.
+        The input notebook: a Jupyter notebook (`.ipynb`),
+        or a text file (`.md` or `.py`) in a format of Jupytext.
+        See [Input Formats](usage.md#input-formats) for the supported text formats.
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         When `None`, the output is written next to `path_nb`, with the extension `.html`.
@@ -127,7 +129,7 @@ def convert_jupyter(
     Raises
     ------
     PathError
-        When `path_nb` does not have the extension `.ipynb`,
+        When `path_nb` does not have the extension `.ipynb`, `.md` or `.py`,
         when `dest` is a file without the extension
         `.html`, `.ipynb`, `.py`, `.md`, `.tex` or `.pdf`,
         when the output is `path_nb` itself,
@@ -149,7 +151,7 @@ def convert_jupyter(
         su_path_nb = subs_env(path_nb)
         su_dest = subs_env(dest)
         su_path_info = subs_env(path_info)
-    check_extension(su_path_nb, ".ipynb", "path_nb")
+    check_extension(su_path_nb, NOTEBOOK_EXTENSIONS, "path_nb")
     path_out = make_path_out_nb(su_path_nb, su_dest)
     if su_path_info is not None:
         check_extension(su_path_info, ".json", "path_info")

@@ -104,11 +104,39 @@ def test_convert_jupyter_unsupported_dest(run_calls: list[RunCall], dest: str):
     assert run_calls == []
 
 
+@pytest.mark.parametrize(
+    ("path_nb", "dest", "path_out"),
+    [
+        ("demo.py", None, "demo.html"),
+        ("demo.md", None, "demo.html"),
+        ("demo.py", "demo.ipynb", "demo.ipynb"),
+        ("demo.md", "demo_out.md", "demo_out.md"),
+        ("Demo.PY", "out/", "out/Demo.html"),
+    ],
+)
+def test_convert_jupyter_text_notebook(
+    run_calls: list[RunCall], path_nb: str, dest: str | None, path_out: str
+):
+    convert_jupyter(path_nb, dest, execute=True)
+    assert [call.command for call in run_calls] == [
+        f"sn-convert-jupyter {path_nb} {path_out} --execute"
+    ]
+    assert run_calls[0].kwargs["inp"] == [path_nb]
+
+
+@pytest.mark.parametrize(("path_nb", "dest"), [("demo.py", "demo.py"), ("demo.md", "demo.MD")])
+def test_convert_jupyter_text_notebook_overwrite(run_calls: list[RunCall], path_nb: str, dest: str):
+    with pytest.raises(PathError, match="other than the input path"):
+        convert_jupyter(path_nb, dest)
+    assert run_calls == []
+
+
 def test_convert_jupyter_wrong_notebook_extension(run_calls: list[RunCall]):
     with pytest.raises(
-        PathError, match=r"`path_nb` must have the extension `\.ipynb`, got demo\.py"
+        PathError,
+        match=r"`path_nb` must have the extension `\.ipynb`, `\.md` or `\.py`, got demo\.txt",
     ):
-        convert_jupyter("demo.py")
+        convert_jupyter("demo.txt")
     assert run_calls == []
 
 

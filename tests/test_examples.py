@@ -23,6 +23,7 @@ pytestmark = EXAMPLE_TIMEOUT_MARK
         "convert_jupyter_step_info",
         "convert_jupyter_error",
         "convert_jupyter_timeout",
+        "convert_jupyter_text",
         pytest.param("convert_jupyter_concurrency", marks=pytest.mark.heavy),
     ],
 )

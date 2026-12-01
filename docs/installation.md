@@ -63,11 +63,17 @@ conda install -c conda-forge stepup-notebook  # in an activated conda environmen
 The `jupyter` extra installs the packages needed to execute notebooks,
 including [ipykernel](https://ipykernel.readthedocs.io/),
 so neither JupyterLab nor a separate kernel installation is required.
+It also installs [Jupytext](https://jupytext.readthedocs.io/),
+which reads notebooks in text formats and writes the percent format,
+see [Input Formats](usage.md#input-formats).
 
 Notebooks are always executed with the Python kernel (`python3`)
 of the environment in which StepUp Notebook is installed,
 regardless of the kernel named in the metadata of a notebook.
 Kernelspecs installed for Jupyter, including one named `python3`, are ignored.
+A notebook without a kernel in its metadata, such as a [text notebook](usage.md#input-formats),
+gets the kernelspec of `python3` in an output notebook,
+so that Jupyter opens it with the same kernel.
 Install the packages that your notebooks import, such as NumPy or Matplotlib,
 in the same environment.
 Kernels for other languages, e.g. R or Julia, are not supported.

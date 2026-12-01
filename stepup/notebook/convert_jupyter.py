@@ -30,14 +30,15 @@ from stepup.core.extapi import (
 from stepup.core.path import Path, check_extension, lower_extension, to_slash
 from stepup.core.stepinfo import StepInfo
 
-from .arguments import FORMATS, load_parameters, make_path_out_nb
+from .arguments import FORMATS, NOTEBOOK_EXTENSIONS, load_parameters, make_path_out_nb
 from .env_vars import parse_timeout
 
 try:
+    import jupytext
     from nbclient import NotebookClient
     from nbclient.exceptions import CellExecutionError, CellTimeoutError
     from nbconvert import exporters
-    from nbformat import NotebookNode, read, v4
+    from nbformat import NotebookNode, from_dict, read, v4
 
     from .jupyter_kernel import kernel_config
 except ModuleNotFoundError as exc:
@@ -50,6 +51,9 @@ except ModuleNotFoundError as exc:
 __all__ = ("main",)
 
 NO_TIMEOUT_TAG = "stepup-no-timeout"
+
+KERNELSPEC = {"name": "python3", "display_name": "Python 3 (ipykernel)", "language": "python"}
+"""The kernelspec of the kernel that executes notebooks, as installed by ipykernel."""
 
 KERNEL_QUERY_CODE = "from stepup.notebook.kernel_hook import finish as _stepup_finish"
 """The code of the request that `query_kernel` sends after the last cell."""
@@ -67,7 +71,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         check_in_step("--info")
     to = FORMATS[lower_extension(args.path_out)]
 
-    notebook = read(args.notebook, as_version=4)
+    notebook = read_notebook(args.notebook)
 
     if args.parameters is not None:
         inject_parameters(notebook, args.parameters)
@@ -98,6 +102,39 @@ def main(argv: Sequence[str] | None = None) -> None:
     if args.info is not None:
         # The kernel reports the dependencies amended by the notebook itself.
         write_step_info(args.info, *([] if kernel_info is None else [kernel_info]))
+
+
+def read_notebook(path_nb: Path) -> NotebookNode:
+    """Read a Jupyter notebook, or a text file in a format of Jupytext.
+
+    A notebook read from a text file gets the cell IDs `cell-0`, `cell-1`, ...
+    and no Jupytext metadata, so that converting it twice gives the same output.
+    A notebook without a kernelspec in its metadata gets `KERNELSPEC`,
+    so that Jupyter opens the output with the kernel that executes it.
+
+    Parameters
+    ----------
+    path_nb
+        The notebook, whose extension is one of `NOTEBOOK_EXTENSIONS`.
+
+    Returns
+    -------
+    notebook
+        The notebook in version 4 of the notebook format.
+    """
+    if lower_extension(path_nb) == ".ipynb":
+        notebook = read(path_nb, as_version=4)
+    else:
+        notebook = jupytext.read(path_nb, as_version=4)
+        # The Jupytext metadata describes the text file, not the notebook in the output.
+        notebook.metadata.pop("jupytext", None)
+        # Jupytext gives the cells random IDs (as of Jupytext 1.19),
+        # which would differ in every output.
+        for index, cell in enumerate(notebook.cells):
+            cell.id = f"cell-{index}"
+    if "kernelspec" not in notebook.metadata:
+        notebook.metadata.kernelspec = from_dict(KERNELSPEC)
+    return notebook
 
 
 def execute_notebook(notebook: NotebookNode, dir_nb: Path, timeout: int | None) -> StepInfo:
@@ -147,7 +184,7 @@ def execute_notebook(notebook: NotebookNode, dir_nb: Path, timeout: int | None) 
             config=config,
             timeout=timeout,
             timeout_func=lambda cell: get_cell_timeout(cell, timeout),
-            kernel_name="python3",
+            kernel_name=KERNELSPEC["name"],
             extra_arguments=["--IPKernelApp.log_level=40"],
             # Timestamps in the cell metadata would make every executed notebook differ.
             record_timing=False,
@@ -304,25 +341,33 @@ def write_output(notebook: NotebookNode, path_nb: Path, to: str, path_out: Path)
         The notebook file, which sets the document title
         and the directory against which relative paths of images are resolved.
     to
-        The output format, i.e. the name of an nbconvert exporter.
+        The output format, a value of `FORMATS`.
     path_out
         The output file, whose parent directory is created if needed.
     """
-    exporter = exporters.get_exporter(to)()
-    # The modification date of the notebook, which `from_filename` also sets, is left out,
-    # because it would make the output depend on the file system.
-    # The format is part of the directory name, so that converting one notebook
-    # to several formats in the same directory gives no conflicting outputs.
-    resources = {
-        "metadata": {"name": path_nb.stem, "path": path_nb.parent.normpath()},
-        "output_files_dir": path_out.name.replace(".", "_") + "_files",
-    }
-    # The LaTeX template prints the build date below the title,
-    # unless the notebook metadata sets a date, which may be empty.
-    if isinstance(exporter, exporters.LatexExporter) and "date" not in notebook.metadata:
+    if ":" in to:
+        # Without notebook metadata, Jupytext writes no header,
+        # which would contain the kernel and the version of Jupytext.
         notebook = copy.deepcopy(notebook)
-        notebook.metadata.date = ""
-    body, resources = exporter.from_notebook_node(notebook, resources=resources)
+        notebook.metadata.jupytext = {"notebook_metadata_filter": "-all"}
+        body = jupytext.writes(notebook, fmt=to)
+        resources = {}
+    else:
+        exporter = exporters.get_exporter(to)()
+        # The modification date of the notebook, which `from_filename` also sets, is left out,
+        # because it would make the output depend on the file system.
+        # The format is part of the directory name, so that converting one notebook
+        # to several formats in the same directory gives no conflicting outputs.
+        resources = {
+            "metadata": {"name": path_nb.stem, "path": path_nb.parent.normpath()},
+            "output_files_dir": path_out.name.replace(".", "_") + "_files",
+        }
+        # The LaTeX template prints the build date below the title,
+        # unless the notebook metadata sets a date, which may be empty.
+        if isinstance(exporter, exporters.LatexExporter) and "date" not in notebook.metadata:
+            notebook = copy.deepcopy(notebook)
+            notebook.metadata.date = ""
+        body, resources = exporter.from_notebook_node(notebook, resources=resources)
     dir_out = path_out.parent.normpath()
     dir_out.makedirs_p()
     # Exporters of binary formats, such as PDF, return bytes instead of a string.
@@ -358,7 +403,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             "Convert a Jupyter notebook, by default to HTML, optionally after executing its cells."
         ),
     )
-    parser.add_argument("notebook", type=Path, help="The input Jupyter notebook (.ipynb).")
+    parser.add_argument(
+        "notebook",
+        type=Path,
+        help="The input notebook: a Jupyter notebook (.ipynb), "
+        "or a text file (.md or .py) in a format of Jupytext, which is detected automatically.",
+    )
     parser.add_argument(
         "dest",
         nargs="?",
@@ -407,7 +457,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     if not args.execute and args.parameters is not None:
         parser.error("`--parameters` requires `--execute`.")
     try:
-        check_extension(args.notebook, ".ipynb", "notebook")
+        check_extension(args.notebook, NOTEBOOK_EXTENSIONS, "notebook")
         args.path_out = make_path_out_nb(args.notebook, args.dest, reject_existing_dir=True)
         check_non_negative_int(args.timeout, "--timeout")
         if args.parameters is not None:

@@ -238,6 +238,40 @@ together with an error when its value is not a non-negative integer.
 See [Unrecognized Environment Variables][core-env-vars] in the documentation of StepUp Core
 for how `stepup config` reveals a misspelled variable name.
 
+## Input Formats
+
+The notebook is either a Jupyter notebook with the extension `.ipynb`,
+or a text file with the extension `.py` or `.md`,
+which is read with [Jupytext](https://jupytext.readthedocs.io/).
+Jupytext detects the format of a text file automatically:
+
+| Extension | Format | Cell Marker |
+|---|---|---|
+| `.py` | [Percent][jupytext-scripts], also used by VS Code, Spyder and PyCharm | `# %%` |
+| `.py` | [Light][jupytext-scripts], also for scripts without markers | `# +` or none |
+| `.md` | [Markdown][jupytext-markdown] | ` ```python ` |
+| `.md` | [MyST Markdown][jupytext-markdown] | ` ```{code-cell} ` |
+
+A text file stores no outputs, so it is normally converted with `execute=True`.
+Cell metadata, such as the tag `parameters`, is written next to the cell marker,
+e.g. `# %% tags=["parameters"]` in the percent format.
+The following `plan.py` executes a percent script with parameters
+and saves the result as a Jupyter notebook with the outputs of its cells:
+
+```python
+#!/usr/bin/env python3
+from stepup.core.api import static
+from stepup.notebook.api import convert_jupyter
+
+static("analysis.py")
+convert_jupyter("analysis.py", "analysis.ipynb", execute=True, parameters={"n_samples": 100})
+```
+
+Jupytext also reads a script exported by nbconvert, with cells marked by `# In[ ]:`,
+but the Markdown cells of the original notebook then appear as comments in the code cells,
+because nbconvert writes them as comments.
+Prefer the percent format, which keeps them apart.
+
 ## Output Formats
 
 The output format is derived from the extension of `dest`.
@@ -247,7 +281,7 @@ When `dest` is `None` or a directory, the output is an HTML file.
 |---|---|
 | `.html` | A web page with the cells and their outputs. |
 | `.ipynb` | The notebook with the outputs of its cells. |
-| `.py` | The source code of the code cells. |
+| `.py` | A script in the [percent format][jupytext-scripts], without outputs. |
 | `.md` | Markdown |
 | `.tex` | LaTeX |
 | `.pdf` | PDF, made with XeLaTeX. |
@@ -315,3 +349,5 @@ sn-convert-jupyter analysis.ipynb analysis-small.ipynb \
 [core-path-filter]: https://reproducible-reporting.github.io/stepup-core/reference/configuration/#stepup-core-module-environment-variables
 [core-step-info]: https://reproducible-reporting.github.io/stepup-core/advanced_topics/step_info/
 [core-volatile]: https://reproducible-reporting.github.io/stepup-core/advanced_topics/volatile_outputs/
+[jupytext-markdown]: https://jupytext.readthedocs.io/en/latest/formats-markdown.html
+[jupytext-scripts]: https://jupytext.readthedocs.io/en/latest/formats-scripts.html

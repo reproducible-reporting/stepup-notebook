@@ -25,6 +25,7 @@ from stepup.core.path import Path
 from stepup.core.stepinfo import StepInfo
 from stepup.notebook.arguments import load_parameters
 from stepup.notebook.convert_jupyter import (
+    KERNELSPEC,
     NO_TIMEOUT_TAG,
     clear_outputs,
     execute_notebook,
@@ -33,6 +34,7 @@ from stepup.notebook.convert_jupyter import (
     main,
     parse_args,
     parse_kernel_reply,
+    read_notebook,
     resolve_timeout,
 )
 
@@ -234,7 +236,11 @@ def test_parse_args_step_info():
             ["demo.ipynb", "--execute", '--parameters={"class": 1}'],
             "The names in `--parameters` must be Python identifiers and not keywords",
         ),
-        (["demo.txt"], r"`notebook` must have the extension `\.ipynb`, got demo\.txt"),
+        (
+            ["demo.txt"],
+            r"`notebook` must have the extension `\.ipynb`, `\.md` or `\.py`, got demo\.txt",
+        ),
+        (["demo.py", "demo.py"], "other than the input path"),
         (["demo.ipynb", "demo.rst"], "demo.rst"),
         (["demo.ipynb", "demo.ipynb"], "demo.ipynb"),
         (["demo.ipynb", "--info=i.txt"], r"`--info` must have the extension `\.json`, got i\.txt"),
@@ -544,3 +550,171 @@ def test_import_without_jupyter(monkeypatch):
     monkeypatch.delitem(sys.modules, "stepup.notebook.convert_jupyter")
     with pytest.raises(UsageError, match=r"stepup-notebook\[jupyter\]"):
         importlib.import_module("stepup.notebook.convert_jupyter")
+
+
+@pytest.mark.parametrize(
+    ("argv", "path_out"),
+    [
+        (["demo.py"], "demo.html"),
+        (["demo.md"], "demo.html"),
+        (["demo.py", "demo.ipynb"], "demo.ipynb"),
+        (["demo.md", "out/demo.md"], "out/demo.md"),
+    ],
+)
+def test_parse_args_text_notebook(argv: list[str], path_out: str):
+    assert parse_args(argv).path_out == path_out
+
+
+TEXT_NOTEBOOKS = {
+    "percent.py": """\
+# %% [markdown]
+# # Title
+
+# %% tags=["parameters"]
+x = 1
+
+y = 2
+
+# %%
+n = 3
+""",
+    "light.py": """\
+# # Title
+
+# + tags=["parameters"]
+x = 1
+
+y = 2
+# -
+
+n = 3
+""",
+    "nbconvert.py": """\
+#!/usr/bin/env python
+# coding: utf-8
+
+# In[1]:
+
+
+x = 1
+
+y = 2
+
+
+# In[2]:
+
+
+n = 3
+""",
+    "markdown.md": """\
+# Title
+
+```python tags=["parameters"]
+x = 1
+
+y = 2
+```
+
+```python
+n = 3
+```
+""",
+    "myst.md": """\
+# Title
+
+```{code-cell} ipython3
+:tags: [parameters]
+x = 1
+
+y = 2
+```
+
+```{code-cell} ipython3
+n = 3
+```
+""",
+}
+
+
+@pytest.mark.parametrize("name", TEXT_NOTEBOOKS)
+def test_read_notebook_text(path_tmp: Path, name: str):
+    path_nb = path_tmp / name
+    path_nb.write_text(TEXT_NOTEBOOKS[name], encoding="utf-8")
+    notebook = read_notebook(path_nb)
+    assert notebook.metadata == {"kernelspec": KERNELSPEC}
+    assert [cell.id for cell in notebook.cells] == [
+        f"cell-{index}" for index in range(len(notebook.cells))
+    ]
+    nbformat.validate(notebook)
+    code = [cell.source.strip() for cell in notebook.cells if cell.cell_type == "code"]
+    # The markdown of a script exported by nbconvert cannot be told apart from comments.
+    assert code[-2:] == ["x = 1\n\ny = 2", "n = 3"]
+
+
+@pytest.mark.parametrize("name", ["percent.py", "light.py", "markdown.md", "myst.md"])
+def test_read_notebook_text_cells(path_tmp: Path, name: str):
+    path_nb = path_tmp / name
+    path_nb.write_text(TEXT_NOTEBOOKS[name], encoding="utf-8")
+    cells = read_notebook(path_nb).cells
+    assert [cell.cell_type for cell in cells] == ["markdown", "code", "code"]
+    assert cells[0].source == "# Title"
+    assert cells[1].metadata.tags == ["parameters"]
+
+
+def test_read_notebook_ipynb(path_tmp: Path):
+    path_nb = path_tmp / "demo.ipynb"
+    notebook = v4.new_notebook(cells=[v4.new_code_cell("x = 1", id="my-cell")])
+    notebook.metadata.jupytext = {"formats": "ipynb,py:percent"}
+    notebook.metadata.kernelspec = {"name": "python3", "display_name": "venv"}
+    nbformat.write(notebook, path_nb)
+    notebook = read_notebook(path_nb)
+    assert [cell.id for cell in notebook.cells] == ["my-cell"]
+    assert notebook.metadata == {
+        "jupytext": {"formats": "ipynb,py:percent"},
+        "kernelspec": {"name": "python3", "display_name": "venv"},
+    }
+
+
+def test_read_notebook_ipynb_without_kernelspec(path_tmp: Path):
+    path_nb = path_tmp / "demo.ipynb"
+    nbformat.write(v4.new_notebook(cells=[v4.new_code_cell("x = 1")]), path_nb)
+    notebook = read_notebook(path_nb)
+    assert notebook.metadata.kernelspec.name == "python3"
+    assert notebook.metadata.kernelspec == KERNELSPEC
+
+
+def test_main_text_notebook_reproducible(path_tmp: Path):
+    path_nb = path_tmp / "percent.py"
+    path_nb.write_text(TEXT_NOTEBOOKS["percent.py"], encoding="utf-8")
+    main([path_nb, path_tmp / "first.ipynb"])
+    main([path_nb, path_tmp / "second.ipynb"])
+    first = (path_tmp / "first.ipynb").read_bytes()
+    assert first == (path_tmp / "second.ipynb").read_bytes()
+    assert b"jupytext" not in first
+
+
+def test_main_percent_output(path_tmp: Path):
+    path_nb = path_tmp / "demo.ipynb"
+    notebook = v4.new_notebook(
+        cells=[
+            v4.new_markdown_cell("# Title"),
+            v4.new_code_cell(
+                "x = 1",
+                metadata={"tags": ["parameters"]},
+                execution_count=1,
+                outputs=[v4.new_output("stream", name="stdout", text="stored output\n")],
+            ),
+        ]
+    )
+    notebook.metadata.kernelspec = {"name": "python3", "display_name": "Python 3"}
+    nbformat.write(notebook, path_nb)
+    main([path_nb, path_tmp / "demo.py"])
+    assert (path_tmp / "demo.py").read_text(encoding="utf-8") == (
+        '# %% [markdown]\n# # Title\n\n# %% tags=["parameters"]\nx = 1\n'
+    )
+    # The percent script is a valid input notebook.
+    cells = read_notebook(path_tmp / "demo.py").cells
+    assert [(cell.cell_type, cell.source) for cell in cells] == [
+        ("markdown", "# Title"),
+        ("code", "x = 1"),
+    ]

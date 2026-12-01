@@ -23,6 +23,11 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 - `convert_jupyter()` has the arguments `env` and `vol`, with the same meaning as in `step()`,
   for the environment variables and volatile files of a notebook.
+- `convert_jupyter()` and `sn-convert-jupyter` accept a notebook in a text format of Jupytext,
+  i.e. a `.py` file in the percent or light format, or a `.md` file in Markdown or MyST.
+  The `jupyter` extra installs Jupytext for this purpose.
+- A notebook without a kernelspec in its metadata gets the kernelspec of `python3`
+  in an output notebook, the kernel with which `convert_jupyter()` executes notebooks.
 
 ### Changed
 
@@ -31,13 +36,16 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - The `step_info` argument of `convert_jupyter()` is renamed to `path_info`,
   and the option `--step-info` of `sn-convert-jupyter` to `--info`.
 - `convert_jupyter()` raises a `StepUpError` for invalid `parameters` or `timeout`,
-  and a `PathError` for a notebook without the extension `.ipynb`,
+  and a `PathError` for a notebook with an unsupported extension,
   instead of a `ValueError` or `TypeError`.
   Both are subclasses of `ValueError`.
 - `convert_jupyter()` and `sn-convert-jupyter` reject `parameters` without `execute=True`,
   instead of inserting the parameters in a notebook that is not executed.
   A `timeout` without `execute=True` is still ignored, and it is left out of the command.
 - `convert_jupyter()` accepts any mapping as `parameters`, not only a `dict`.
+- The output format `.py` is a script in the percent format of Jupytext,
+  which can again be used as an input notebook,
+  instead of the script with `# In[ ]:` markers that nbconvert writes.
 - The command line of `sn-convert-jupyter` resembles the arguments of `convert_jupyter()`.
   It has the form `sn-convert-jupyter notebook [dest]`,
   where the optional `dest` has the same meaning as in `convert_jupyter()`,

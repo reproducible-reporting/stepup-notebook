@@ -14,18 +14,36 @@ from typing import Any
 from stepup.core.exceptions import StepUpError
 from stepup.core.path import Path, StrPath, make_path_out
 
-__all__ = ("FORMATS", "dump_parameters", "load_parameters", "make_path_out_nb")
+__all__ = (
+    "FORMATS",
+    "NOTEBOOK_EXTENSIONS",
+    "dump_parameters",
+    "load_parameters",
+    "make_path_out_nb",
+)
+
+
+NOTEBOOK_EXTENSIONS = (".ipynb", ".md", ".py")
+"""The extensions of an input notebook.
+
+A Jupyter notebook has the extension `.ipynb`.
+The other extensions are text files in a format of Jupytext, which is detected automatically.
+"""
 
 
 FORMATS = {
     ".html": "html",
     ".ipynb": "notebook",
-    ".py": "script",
+    ".py": "py:percent",
     ".md": "markdown",
     ".tex": "latex",
     ".pdf": "pdf",
 }
-"""The name of the nbconvert exporter for each extension of the output file."""
+"""The output format for each extension of the output file.
+
+A format with a colon, e.g. `py:percent`, is a format of Jupytext.
+The other formats are names of nbconvert exporters.
+"""
 
 
 def make_path_out_nb(
@@ -36,7 +54,7 @@ def make_path_out_nb(
     Parameters
     ----------
     path_nb
-        The input notebook.
+        The input notebook, whose extension is one of `NOTEBOOK_EXTENSIONS`.
     dest
         Output destination: `None`, a directory with a trailing slash, or a file.
         The output is an HTML file, unless `dest` is a file with an extension in `FORMATS`.
