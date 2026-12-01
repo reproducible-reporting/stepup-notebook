@@ -49,6 +49,10 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   instead of reporting a wrong extension.
 - `sn-convert-jupyter --info` fails before executing the notebook
   when it does not run in a step of StepUp.
+- `sn-convert-jupyter` reports a notebook that does not exist
+  as ``sn-convert-jupyter: error: `notebook` must be an existing file, got demo.ipynb.``,
+  instead of a `FileNotFoundError` with a traceback.
+  The check is done by `check_input_file()` of StepUp Core.
 - `sn-convert-jupyter` reports an error that can be fixed without changing its code
   as `sn-convert-jupyter: error: <message>` with exit status `1`, without a traceback,
   both in a step and when it is run by hand.

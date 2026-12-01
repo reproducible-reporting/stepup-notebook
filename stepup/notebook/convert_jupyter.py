@@ -21,6 +21,7 @@ from stepup.core.exceptions import (
 )
 from stepup.core.extapi import (
     check_in_step,
+    check_input_file,
     child_env,
     console_script,
     convert_env_var,
@@ -60,6 +61,7 @@ KERNEL_QUERY_EXPRESSION = "_stepup_finish()"
 def main(argv: Sequence[str] | None = None) -> None:
     """Run the `sn-convert-jupyter` console script."""
     args = parse_args(argv)
+    check_input_file(args.notebook, "notebook")
     if args.info is not None:
         check_in_step("--info")
     to = FORMATS[lower_extension(args.path_out)]

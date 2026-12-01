@@ -364,6 +364,17 @@ def test_main_step_info_outside_stepup(path_tmp: Path, monkeypatch, capsys):
     assert not (path_tmp / "demo.html").exists()
 
 
+def test_main_missing_notebook(path_tmp: Path, capsys):
+    path_nb = path_tmp / "demo.ipynb"
+    with pytest.raises(SystemExit) as excinfo:
+        main([path_nb])
+    assert excinfo.value.code == 1
+    assert capsys.readouterr().err == (
+        f"sn-convert-jupyter: error: `notebook` must be an existing file, got {path_nb}.\n"
+    )
+    assert not (path_tmp / "demo.html").exists()
+
+
 def test_main_latex_no_date(path_tmp: Path):
     path_nb = path_tmp / "demo.ipynb"
     nbformat.write(v4.new_notebook(cells=[v4.new_markdown_cell("# Hello")]), path_nb)
