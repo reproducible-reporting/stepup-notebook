@@ -190,7 +190,7 @@ def test_parse_args_defaults():
     assert not args.execute
     assert args.parameters is None
     assert args.timeout is None
-    assert args.step_info is None
+    assert args.info is None
 
 
 def test_parse_args_timeout():
@@ -203,8 +203,8 @@ def test_parse_args_parameters():
 
 
 def test_parse_args_step_info():
-    args = parse_args(["demo.ipynb", "demo.html", "--step-info", "info.json"])
-    assert args.step_info == "info.json"
+    args = parse_args(["demo.ipynb", "demo.html", "--info", "info.json"])
+    assert args.info == "info.json"
 
 
 @pytest.mark.parametrize(
@@ -286,7 +286,7 @@ def step_info_context(path_tmp: Path, monkeypatch) -> StepInfo:
     monkeypatch.setenv("STEPUP_ROOT", str(path_tmp))
     monkeypatch.chdir(path_tmp)
     declared = StepInfo(
-        "sn-convert-jupyter sub/demo.ipynb sub/demo.md --step-info info.json",
+        "sn-convert-jupyter sub/demo.ipynb sub/demo.md --info info.json",
         inp=["sub/demo.ipynb"],
         out=["sub/demo.md", "info.json"],
     )
@@ -393,8 +393,8 @@ def test_main_step_info_outside_stepup(path_tmp: Path, monkeypatch):
     monkeypatch.delenv("STEPUP_DIRECTOR_SOCKET", raising=False)
     path_nb = path_tmp / "demo.ipynb"
     nbformat.write(v4.new_notebook(cells=[v4.new_code_cell("pass")]), path_nb)
-    with pytest.raises(UsageError, match="--step-info can only be used in a step of StepUp"):
-        main([path_nb, "--step-info", path_tmp / "info.json"])
+    with pytest.raises(UsageError, match="--info can only be used in a step of StepUp"):
+        main([path_nb, "--info", path_tmp / "info.json"])
     assert not (path_tmp / "demo.html").exists()
 
 

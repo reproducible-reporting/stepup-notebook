@@ -26,7 +26,7 @@ def convert_jupyter(
     execute: bool = False,
     timeout: int | None = None,
     parameters: Mapping[str, Any] | None = None,
-    path_step_info: StrPath | None = None,
+    path_info: StrPath | None = None,
     optional: bool = False,
     resources: dict[str, int] | str | None = None,
     duration: float | None = None,
@@ -88,7 +88,7 @@ def convert_jupyter(
         When the notebook has no cell tagged `parameters`,
         the new cell is inserted at the top of the notebook and a warning is printed.
         Only allowed when `execute` is `True`.
-    path_step_info
+    path_info
         A JSON file to which all inputs and outputs of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.
         It includes the dependencies amended by the notebook,
@@ -122,7 +122,7 @@ def convert_jupyter(
 
     Notes
     -----
-    Environment variables in `path_nb`, `dest` and `path_step_info` are substituted immediately,
+    Environment variables in `path_nb`, `dest` and `path_info` are substituted immediately,
     and the variables referenced are added to the calling step's `env_deps` list with `amend()`.
     These substitutions are based on the state of `os.environ` in the calling script,
     at the time this function is called, not when the step is executed.
@@ -135,7 +135,7 @@ def convert_jupyter(
     with subs_env_vars() as subs_env:
         su_path_nb = subs_env(path_nb)
         su_dest = subs_env(dest)
-        su_path_step_info = subs_env(path_step_info)
+        su_path_info = subs_env(path_info)
     check_suffix(su_path_nb, ".ipynb", "path_nb")
     path_out = make_path_out_nb(su_path_nb, su_dest)
     paths_out = [path_out, *coerce_paths(out)]
@@ -147,9 +147,9 @@ def convert_jupyter(
     if parameters is not None:
         # `shq()` is meant for paths: it would substitute variables and replace backslashes.
         parts.append(f"--parameters={shlex.quote(dump_parameters(parameters))}")
-    if su_path_step_info is not None:
-        parts.append(f"--step-info={shq(su_path_step_info)}")
-        paths_out.append(su_path_step_info)
+    if su_path_info is not None:
+        parts.append(f"--info={shq(su_path_info)}")
+        paths_out.append(su_path_info)
     return run(
         " ".join(parts),
         inp=[su_path_nb, *coerce_paths(inp)],

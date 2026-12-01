@@ -28,7 +28,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 - `convert_jupyter()` and `sn-convert-jupyter` no longer execute a notebook by default.
   Pass `execute=True` to `convert_jupyter()`, or `--execute` to `sn-convert-jupyter`.
-- The `step_info` argument of `convert_jupyter()` is renamed to `path_step_info`.
+- The `step_info` argument of `convert_jupyter()` is renamed to `path_info`,
+  and the option `--step-info` of `sn-convert-jupyter` to `--info`.
 - `convert_jupyter()` raises a `StepUpError` for invalid `parameters` or `timeout`,
   and a `PathError` for a notebook without the extension `.ipynb`,
   instead of a `ValueError` or `TypeError`.
@@ -45,7 +46,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   This includes a destination without a trailing slash that is an existing directory,
   for which the error suggests the destination with the slash,
   instead of reporting a wrong extension.
-- `sn-convert-jupyter --step-info` fails before executing the notebook
+- `sn-convert-jupyter --info` fails before executing the notebook
   when it does not run in a step of StepUp.
 - An invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT` raises a `ConfigError` instead of a `StepUpError`.
 - `convert_jupyter()` and `sn-convert-jupyter` recognize the extensions of the notebook

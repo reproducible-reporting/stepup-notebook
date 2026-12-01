@@ -177,13 +177,13 @@ in the documentation of StepUp Core.
 
 ## Step Info File
 
-With the `path_step_info` argument, the step writes all its inputs and outputs to a JSON file,
+With the `path_info` argument, the step writes all its inputs and outputs to a JSON file,
 which other steps or tools can read, e.g. to archive the inputs of a notebook:
 
 ```python
 convert_jupyter(
     "sub/analysis.ipynb",
-    path_step_info="analysis-info.json",
+    path_info="analysis-info.json",
     execute=True,
 )
 ```

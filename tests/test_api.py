@@ -146,16 +146,16 @@ def test_convert_jupyter_env_vol(run_calls: list[RunCall]):
 
 
 def test_convert_jupyter_step_info(run_calls: list[RunCall]):
-    convert_jupyter("demo.ipynb", out="plot.png", path_step_info="info dir/demo.json", execute=True)
+    convert_jupyter("demo.ipynb", out="plot.png", path_info="info dir/demo.json", execute=True)
     (call,) = run_calls
     assert call.command == (
-        "sn-convert-jupyter demo.ipynb demo.html --execute --step-info='info dir/demo.json'"
+        "sn-convert-jupyter demo.ipynb demo.html --execute --info='info dir/demo.json'"
     )
     assert call.kwargs["out"] == ["demo.html", "plot.png", "info dir/demo.json"]
 
 
 @pytest.mark.parametrize(
-    ("path_nb", "dest", "path_step_info", "path_out", "env"),
+    ("path_nb", "dest", "path_info", "path_out", "env"),
     [
         ("${NB}", None, None, "nb/demo.html", {"NB"}),
         ("nb/demo.ipynb", "${OUT}", None, "dist/demo.html", {"OUT"}),
@@ -170,7 +170,7 @@ def test_convert_jupyter_env_vars(
     monkeypatch,
     path_nb: str,
     dest: str | None,
-    path_step_info: str | None,
+    path_info: str | None,
     path_out: str,
     env: set[str],
 ):
@@ -179,12 +179,12 @@ def test_convert_jupyter_env_vars(
     monkeypatch.setenv("OUT", "dist/")
     monkeypatch.setenv("MD", "dist/demo.md")
     monkeypatch.setenv("INFO", "info/demo.json")
-    convert_jupyter(path_nb, dest, path_step_info=path_step_info, execute=True)
+    convert_jupyter(path_nb, dest, path_info=path_info, execute=True)
     (call,) = run_calls
     command = f"sn-convert-jupyter nb/demo.ipynb {path_out} --execute"
     paths_out = [path_out]
-    if path_step_info is not None:
-        command += " --step-info=info/demo.json"
+    if path_info is not None:
+        command += " --info=info/demo.json"
         paths_out.append("info/demo.json")
     assert call.command == command
     assert call.kwargs["inp"] == ["nb/demo.ipynb"]
