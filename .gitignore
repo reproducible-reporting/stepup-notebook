@@ -32,3 +32,6 @@ devenv.local.nix
 
 # direnv
 .direnv
+
+# Written by the pytest plugin stepup.core.pytest
+tests/examples/example.rc
