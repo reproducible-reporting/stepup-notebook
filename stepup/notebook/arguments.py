@@ -19,11 +19,11 @@ __all__ = ("FORMATS", "check_timeout", "dump_parameters", "load_parameters", "ma
 
 FORMATS = {
     ".html": "html",
-    ".pdf": "pdf",
     ".ipynb": "notebook",
-    ".tex": "latex",
-    ".md": "markdown",
     ".py": "script",
+    ".md": "markdown",
+    ".tex": "latex",
+    ".pdf": "pdf",
 }
 """The name of the nbconvert exporter for each extension of the output file."""
 
