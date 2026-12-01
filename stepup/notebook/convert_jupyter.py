@@ -57,7 +57,7 @@ def main(argv: Sequence[str] | None = None):
     # Outside a step, the dependencies declared in the plan are unknown,
     # so a step info file would be incomplete.
     # This is checked before the notebook is executed, which may take long.
-    if args.path_step_info is not None and get_job_i() < 0:
+    if args.step_info is not None and get_job_i() < 0:
         raise UsageError("sn-convert-jupyter --step-info can only be used in a step of StepUp.")
     to = FORMATS[lower_suffix(args.path_out)]
 
@@ -85,8 +85,8 @@ def main(argv: Sequence[str] | None = None):
                 "or the STEPUP_NOTEBOOK_CELL_TIMEOUT environment variable."
             ) from exc
     write_output(notebook, args.notebook, to, args.path_out)
-    if args.path_step_info is not None:
-        write_step_info(args.path_step_info, kernel_info)
+    if args.step_info is not None:
+        write_step_info(args.step_info, kernel_info)
 
 
 def execute_notebook(notebook: NotebookNode, dir_nb: Path, timeout: int | None) -> StepInfo:
@@ -404,7 +404,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--step-info",
-        dest="path_step_info",
         metavar="PATH",
         help="Write all inputs and outputs of the step to this file, "
         "including those amended by the notebook. "

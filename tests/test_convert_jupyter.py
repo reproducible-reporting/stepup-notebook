@@ -190,7 +190,7 @@ def test_parse_args_defaults():
     assert not args.execute
     assert args.parameters is None
     assert args.timeout is None
-    assert args.path_step_info is None
+    assert args.step_info is None
 
 
 def test_parse_args_timeout():
@@ -204,7 +204,7 @@ def test_parse_args_parameters():
 
 def test_parse_args_step_info():
     args = parse_args(["demo.ipynb", "demo.html", "--step-info", "info.json"])
-    assert args.path_step_info == "info.json"
+    assert args.step_info == "info.json"
 
 
 @pytest.mark.parametrize(
