@@ -8,7 +8,7 @@ from typing import Any
 
 from stepup.core.api import run, shq, subs_env_vars
 from stepup.core.exceptions import StepUpError
-from stepup.core.path import StrPath, check_suffix, coerce_paths
+from stepup.core.path import StrPath, check_extension, coerce_paths
 from stepup.core.stepinfo import StepInfo
 from stepup.notebook.arguments import check_timeout, dump_parameters, make_path_out_nb
 
@@ -137,7 +137,7 @@ def convert_jupyter(
         su_path_nb = subs_env(path_nb)
         su_dest = subs_env(dest)
         su_path_info = subs_env(path_info)
-    check_suffix(su_path_nb, ".ipynb", "path_nb")
+    check_extension(su_path_nb, ".ipynb", "path_nb")
     path_out = make_path_out_nb(su_path_nb, su_dest)
     paths_out = [path_out, *coerce_paths(out)]
     parts = ["sn-convert-jupyter", shq(su_path_nb), shq(path_out)]

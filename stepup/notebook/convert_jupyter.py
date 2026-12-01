@@ -20,7 +20,7 @@ from stepup.core.exceptions import (
     UsageError,
 )
 from stepup.core.extapi import child_env, console_script, convert_env_var
-from stepup.core.path import Path, StrPath, check_suffix, lower_suffix, to_slash
+from stepup.core.path import Path, StrPath, check_extension, lower_extension, to_slash
 from stepup.core.stepinfo import StepInfo, dump_step_info
 from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
 from stepup.notebook.env_vars import parse_timeout
@@ -59,7 +59,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     # This is checked before the notebook is executed, which may take long.
     if args.info is not None and get_job_i() < 0:
         raise ReportedError("--info can only be used in a step of StepUp.")
-    to = FORMATS[lower_suffix(args.path_out)]
+    to = FORMATS[lower_extension(args.path_out)]
 
     notebook = read(args.notebook, as_version=4)
 
@@ -420,7 +420,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
             if getattr(args, option) is not None:
                 parser.error(f"--{option} requires --execute")
     try:
-        check_suffix(args.notebook, ".ipynb", "notebook")
+        check_extension(args.notebook, ".ipynb", "notebook")
         args.path_out = make_path_out_nb(args.notebook, args.dest, reject_existing_dir=True)
     except PathError as exc:
         parser.error(str(exc))
