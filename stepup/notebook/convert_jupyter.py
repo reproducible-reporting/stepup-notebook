@@ -21,7 +21,7 @@ from stepup.core.exceptions import (
     UsageError,
 )
 from stepup.core.extapi import child_env
-from stepup.core.path import Path
+from stepup.core.path import Path, lower_suffix
 from stepup.core.stepinfo import StepInfo, dump_step_info
 from stepup.notebook.arguments import FORMATS, check_timeout, load_parameters, make_path_out_nb
 from stepup.notebook.env_vars import parse_timeout
@@ -59,7 +59,7 @@ def main(argv: Sequence[str] | None = None):
     # This is checked before the notebook is executed, which may take long.
     if args.path_step_info is not None and get_job_i() < 0:
         raise UsageError("sn-convert-jupyter --step-info can only be used in a step of StepUp.")
-    to = FORMATS[args.path_out.suffix]
+    to = FORMATS[lower_suffix(args.path_out)]
 
     notebook = read(args.notebook, as_version=4)
 

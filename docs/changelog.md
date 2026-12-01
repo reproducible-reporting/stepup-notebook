@@ -45,6 +45,8 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 - `sn-convert-jupyter --step-info` fails before executing the notebook
   when it does not run in a step of StepUp.
 - An invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT` raises a `ConfigError` instead of a `StepUpError`.
+- `convert_jupyter()` and `sn-convert-jupyter` recognize the extensions of the notebook
+  and of the output file in any case, e.g. `Demo.IPYNB` and `out.MD`.
 
 ## [4.3.0a0][] - 2026-11-25 {: #v4.3.0a0 }
 

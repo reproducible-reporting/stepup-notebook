@@ -159,6 +159,8 @@ def test_load_parameters_invalid_json():
         (["demo.ipynb", "out/"], "out/demo.html"),
         (["demo.ipynb", "demo.md"], "demo.md"),
         (["demo.ipynb", "out/demo_out.ipynb"], "out/demo_out.ipynb"),
+        (["Demo.IPYNB"], "Demo.html"),
+        (["demo.ipynb", "demo.MD"], "demo.MD"),
     ],
 )
 def test_parse_args_dest(argv: list[str], path_out: str):
@@ -358,6 +360,14 @@ def test_main_without_dest(path_tmp: Path):
     nbformat.write(v4.new_notebook(cells=[v4.new_markdown_cell("# Hello")]), path_nb)
     main([path_nb])
     assert "<title>demo</title>" in (path_tmp / "demo.html").read_text()
+
+
+def test_main_suffix_any_case(path_tmp: Path):
+    """The extensions of the notebook and of the output are recognized in any case."""
+    path_nb = path_tmp / "Demo.IPYNB"
+    nbformat.write(v4.new_notebook(cells=[v4.new_markdown_cell("# Hello")]), path_nb)
+    main([path_nb, path_tmp / "out.MD"])
+    assert (path_tmp / "out.MD").read_text(encoding="utf-8").strip() == "# Hello"
 
 
 def test_main_step_info_outside_stepup(path_tmp: Path, monkeypatch):

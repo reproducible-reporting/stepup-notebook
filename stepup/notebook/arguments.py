@@ -12,7 +12,7 @@ from collections.abc import Collection, Mapping
 from typing import Any
 
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.core.path import Path, StrPath, make_path_out
+from stepup.core.path import Path, StrPath, lower_suffix, make_path_out
 
 __all__ = ("FORMATS", "check_timeout", "dump_parameters", "load_parameters", "make_path_out_nb")
 
@@ -50,7 +50,7 @@ def make_path_out_nb(path_nb: StrPath, dest: StrPath | None) -> Path:
         When the notebook does not have the extension `.ipynb`,
         or when `dest` is a file with an unsupported extension or the notebook itself.
     """
-    if not str(path_nb).endswith(".ipynb"):
+    if lower_suffix(path_nb) != ".ipynb":
         raise PathError(f"The notebook file must have extension .ipynb, got {path_nb}.")
     return make_path_out(path_nb, dest, ".html", FORMATS)
 
