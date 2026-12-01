@@ -167,6 +167,24 @@ def test_parse_args_dest(argv: list[str], path_out: str):
     assert parse_args(argv).path_out == path_out
 
 
+def test_parse_args_dest_existing_dir(path_tmp: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.chdir(path_tmp)
+    Path("outdir").mkdir()
+    assert parse_args(["demo.ipynb", "outdir/"]).path_out == "outdir/demo.html"
+
+
+def test_parse_args_dest_existing_dir_without_slash(
+    path_tmp: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+):
+    monkeypatch.chdir(path_tmp)
+    Path("outdir").mkdir()
+    with pytest.raises(SystemExit) as excinfo:
+        parse_args(["demo.ipynb", "outdir"])
+    assert excinfo.value.code == 2
+    message = "The destination 'outdir' is a directory. Use 'outdir/' to write 'outdir/demo.html'."
+    assert message in capsys.readouterr().err
+
+
 def test_parse_args_defaults():
     args = parse_args(["demo.ipynb"])
     assert not args.execute

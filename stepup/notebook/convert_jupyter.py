@@ -417,7 +417,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
                 parser.error(f"--{option} requires --execute")
     try:
         check_suffix(args.notebook, ".ipynb", "notebook")
-        args.path_out = make_path_out_nb(args.notebook, args.dest)
+        args.path_out = make_path_out_nb(args.notebook, args.dest, reject_existing_dir=True)
     except PathError as exc:
         parser.error(str(exc))
     return args

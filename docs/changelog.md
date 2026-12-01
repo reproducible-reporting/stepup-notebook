@@ -42,6 +42,9 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
   so that the extension of the output file selects the format.
   The option `--to` is removed.
 - `sn-convert-jupyter` reports invalid arguments as a usage error, without a traceback.
+  This includes a destination without a trailing slash that is an existing directory,
+  for which the error suggests the destination with the slash,
+  instead of reporting a wrong extension.
 - `sn-convert-jupyter --step-info` fails before executing the notebook
   when it does not run in a step of StepUp.
 - An invalid `STEPUP_NOTEBOOK_CELL_TIMEOUT` raises a `ConfigError` instead of a `StepUpError`.

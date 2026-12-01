@@ -28,7 +28,9 @@ FORMATS = {
 """The name of the nbconvert exporter for each extension of the output file."""
 
 
-def make_path_out_nb(path_nb: StrPath, dest: StrPath | None) -> Path:
+def make_path_out_nb(
+    path_nb: StrPath, dest: StrPath | None, *, reject_existing_dir: bool = False
+) -> Path:
     """Derive the output file of a notebook conversion from its destination.
 
     Parameters
@@ -38,6 +40,9 @@ def make_path_out_nb(path_nb: StrPath, dest: StrPath | None) -> Path:
     dest
         Output destination: `None`, a directory (with a trailing slash) or a file.
         The output is an HTML file, unless `dest` is a file with an extension in `FORMATS`.
+    reject_existing_dir
+        When `True`, reject a `dest` without a trailing slash that is an existing directory,
+        see [`make_path_out()`][stepup.core.path.make_path_out].
 
     Returns
     -------
@@ -47,9 +52,11 @@ def make_path_out_nb(path_nb: StrPath, dest: StrPath | None) -> Path:
     Raises
     ------
     PathError
-        When `dest` is a file with an unsupported extension or the notebook itself.
+        When `dest` is a file with an unsupported extension or the notebook itself,
+        or when `reject_existing_dir` is `True` and `dest` is an existing directory
+        without a trailing slash.
     """
-    return make_path_out(path_nb, dest, ".html", FORMATS)
+    return make_path_out(path_nb, dest, ".html", FORMATS, reject_existing_dir=reject_existing_dir)
 
 
 def check_timeout(timeout: Any) -> int:
