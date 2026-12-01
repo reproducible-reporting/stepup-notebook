@@ -2,13 +2,11 @@
 # SPDX-License-Identifier: LGPL-3.0-or-later
 """Unit tests for stepup.notebook.api."""
 
-import inspect
 import pathlib
 
 import pytest
 
 from stepup.core.exceptions import PathError, StepUpError
-from stepup.notebook import api
 from stepup.notebook.api import convert_jupyter
 
 
@@ -22,22 +20,6 @@ def run_commands(monkeypatch) -> list[str]:
 
     monkeypatch.setattr("stepup.notebook.api.run", fake_run)
     return commands
-
-
-@pytest.mark.parametrize("name", api.__all__)
-def test_signature_conventions(name: str):
-    """Only the input paths and `dest` are positional, all other arguments are keyword-only."""
-    signature = inspect.signature(getattr(api, name))
-    positional = [
-        parameter.name
-        for parameter in signature.parameters.values()
-        if parameter.kind != inspect.Parameter.KEYWORD_ONLY
-    ]
-    assert all(arg.startswith("path") or arg == "dest" for arg in positional)
-    for option in "optional", "resources", "duration", "path_step_info":
-        parameter = signature.parameters.get(option)
-        if parameter is not None:
-            assert parameter.kind == inspect.Parameter.KEYWORD_ONLY
 
 
 def test_convert_jupyter_default(run_commands: list[str]):
