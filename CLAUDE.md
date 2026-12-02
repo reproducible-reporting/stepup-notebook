@@ -39,7 +39,7 @@ Environment variables that configure the steps start with `STEPUP_NOTEBOOK_`.
 
 ```bash
 uv sync --extra dev
-pre-commit install
+prek install
 ```
 
 The `.envrc` activates the venv and sets useful env vars (`STEPUP_DEBUG=1`, etc.) for `direnv`.

@@ -87,6 +87,7 @@ tests = [
 dev = [
     "stepup-notebook[tests]",
     "mkdocstrings-python",
+    "prek",
     "psutil",
     "reuse",
     "snipwise<2.0a0",
