@@ -21,7 +21,7 @@ and this project adheres to [Effort-based Versioning](https://jacobtomlinson.dev
 
 (no changes yet)
 
-## [4.3.0a1][] - 2026-12-01 {: #v4.3.0a1 }
+## [4.3.0a1][] - 2026-12-02 {: #v4.3.0a1 }
 
 This release requires StepUp Core 4.3.0a2.
 
