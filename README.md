@@ -9,9 +9,9 @@ SPDX-License-Identifier: LGPL-3.0-or-later
 [![pytest](https://github.com/reproducible-reporting/stepup-notebook/actions/workflows/pytest.yaml/badge.svg?branch=main)](https://github.com/reproducible-reporting/stepup-notebook/actions/workflows/pytest.yaml)
 [![docs](https://github.com/reproducible-reporting/stepup-notebook/actions/workflows/docs.yaml/badge.svg?branch=main)](https://github.com/reproducible-reporting/stepup-notebook/actions/workflows/docs.yaml)
 [![PyPI Version](https://img.shields.io/pypi/v/stepup-notebook)](https://pypi.org/project/stepup-notebook/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24856469.svg)](https://doi.org/10.5281/zenodo.24856469)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/stepup-notebook)
 ![LGPL-3 License](https://img.shields.io/badge/License-LGPL_v3-blue.svg)
-[![CodeFactor](https://www.codefactor.io/repository/github/reproducible-reporting/stepup-notebook/badge)](https://www.codefactor.io/repository/github/reproducible-reporting/stepup-notebook)
 
 <!-- snipwise.md BEGIN abstract -->
 StepUp Notebook runs Jupyter notebooks as build steps in
