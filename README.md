@@ -23,12 +23,7 @@ so that StepUp reruns it only when its dependencies have changed.
 StepUp Notebook is part of [Reproducible Reporting](https://github.com/reproducible-reporting).
 <!-- snipwise.md END abstract -->
 
-> **Note:** StepUp Notebook is in early development, and its API may still change.
-> For production use,
-> stay with [StepUp RepRep 4.2](https://reproducible-reporting.github.io/stepup-reprep/)
-> until StepUp Notebook 4.3 is released.
-
-StepUp Notebook contains the Jupyter features of StepUp RepRep 4.2, under new names:
+StepUp Notebook provides the following features:
 
 - `execute_jupyter()` in `stepup.notebook.api` executes a notebook, optionally with parameters,
   and converts the result to HTML or another format.
@@ -36,7 +31,6 @@ StepUp Notebook contains the Jupyter features of StepUp RepRep 4.2, under new na
   or inside the notebook with `amend()` of StepUp Core.
 - `convert_jupyter()` in `stepup.notebook.api` converts a notebook with its stored outputs,
   without executing it.
-  Unlike in StepUp RepRep, `convert_jupyter()` never executes a notebook.
 - `sn-execute-jupyter` and `sn-convert-jupyter` are the commands that these functions run.
 - `STEPUP_NOTEBOOK_CELL_TIMEOUT` sets the default timeout of a cell, in seconds.
   Cells tagged `stepup-no-timeout` never time out.
@@ -51,6 +45,10 @@ from stepup.notebook.api import execute_jupyter
 static("analysis.ipynb")
 execute_jupyter("analysis.ipynb")
 ```
+
+StepUp Notebook takes over the Jupyter features of StepUp RepRep 4.2.
+The [changelog](https://reproducible-reporting.github.io/stepup-notebook/changelog/#v4.3.0)
+lists the changes needed in plans written for StepUp RepRep.
 
 The source code is hosted on [GitHub](https://github.com/reproducible-reporting/stepup-notebook).
 

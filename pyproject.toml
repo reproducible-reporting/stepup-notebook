@@ -32,7 +32,6 @@ keywords = [
     # snipwise.md END keywords
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
     "Environment :: Console",
     "Framework :: Jupyter",
     "Intended Audience :: Education",
@@ -51,7 +50,7 @@ classifiers = [
     "Topic :: Education :: Computer Aided Instruction (CAI)",
 ]
 dependencies = [
-    "stepup>=4.3.0a2,<5.0.0a1",
+    "stepup>=4.3.0,<5.0.0a1",
 ]
 dynamic = ["version"]
 
@@ -111,6 +110,8 @@ notebook = "stepup.notebook.env_vars:env_vars"
 addopts = "-n auto --dist worksteal --strict-markers -m 'not heavy'"
 asyncio_default_fixture_loop_scope = "function"
 filterwarnings = ["error"]
+# Stray checkouts in ignored directories, such as `tmp/`, are not collected.
+testpaths = ["tests"]
 timeout = 15
 
 [tool.ruff]

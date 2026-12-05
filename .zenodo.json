@@ -1,0 +1,59 @@
+{
+  "upload_type": "software",
+  "title": "StepUp Notebook",
+  "description": "StepUp Notebook runs Jupyter notebooks as build steps in StepUp Core, a universal dynamic build tool. Notebooks can be executed with parameters and converted to HTML. A notebook can also declare its own inputs and outputs, so that StepUp reruns it only when its dependencies have changed. StepUp Notebook is part of Reproducible Reporting.",
+  "creators": [
+    {
+      "name": "Verstraelen, Toon",
+      "orcid": "0000-0001-9288-5608",
+      "affiliation": "Center for Molecular Modeling (CMM), Ghent University"
+    }
+  ],
+  "license": "lgpl-3.0-or-later",
+  "access_right": "open",
+  "communities": [
+    {
+      "identifier": "ugent"
+    }
+  ],
+  "language": "eng",
+  "keywords": [
+    "build automation",
+    "build tool",
+    "cross-platform",
+    "extension",
+    "Jupyter notebook",
+    "open science",
+    "Python",
+    "reproducibility",
+    "reproducible reporting",
+    "reproducible research",
+    "research software",
+    "StepUp",
+    "StepUp Core",
+    "workflow automation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://reproducible-reporting.github.io/stepup-notebook",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-softwaredocumentation"
+    },
+    {
+      "identifier": "10.5281/zenodo.22018869",
+      "relation": "requires",
+      "resource_type": "software"
+    }
+  ],
+  "custom": {
+    "code:codeRepository": "https://github.com/reproducible-reporting/stepup-notebook",
+    "code:programmingLanguage": [
+      {
+        "id": "python"
+      }
+    ],
+    "code:developmentStatus": {
+      "id": "active"
+    }
+  }
+}

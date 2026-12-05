@@ -58,3 +58,7 @@ repos:
   rev: v6.3.0
   hooks:
   - id: reuse
+- repo: https://github.com/reproducible-reporting/check-zenodo-json
+  rev: v1.1.1
+  hooks:
+  - id: check-zenodo-json

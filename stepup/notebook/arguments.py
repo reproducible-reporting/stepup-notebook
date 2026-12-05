@@ -196,9 +196,9 @@ def _check_parameter_names(names: Collection[Any], name: str):
     used in the error message.
     """
     invalid = [
-        name
-        for name in names
-        if not (isinstance(name, str) and name.isidentifier()) or keyword.iskeyword(name)
+        key
+        for key in names
+        if not (isinstance(key, str) and key.isidentifier()) or keyword.iskeyword(key)
     ]
     if len(invalid) > 0:
         raise StepUpError(

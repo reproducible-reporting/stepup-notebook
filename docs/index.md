@@ -22,12 +22,6 @@ so that StepUp reruns it only when its dependencies have changed.
 StepUp Notebook is part of [Reproducible Reporting](https://github.com/reproducible-reporting).
 <!-- snipwise.md END abstract -->
 
-!!! warning "StepUp Notebook is in early development, and its API may still change."
-
-    For production use,
-    stay with [StepUp RepRep 4.2](https://reproducible-reporting.github.io/stepup-reprep/)
-    until StepUp Notebook 4.3 is released.
-
 A minimal `plan.py` executes a notebook and converts it to HTML:
 
 ```python
@@ -42,3 +36,8 @@ execute_jupyter("analysis.ipynb")
 See [Installation](installation.md) to get started,
 and [Usage](usage.md) for parameters, inputs and outputs, timeouts, output formats,
 and the command-line interface.
+
+StepUp Notebook takes over the Jupyter features of
+[StepUp RepRep 4.2](https://reproducible-reporting.github.io/stepup-reprep/).
+The [changelog](changelog.md) of version 4.3.0
+lists the changes needed in plans written for StepUp RepRep.

@@ -64,6 +64,15 @@ render = "{{ content | plain | prefix('  ') }}\n"
 patterns = ["CITATION.cff"]
 snippets = ["keywords"]
 render = "{{ content | prefix('- ') }}"
+
+# The Zenodo metadata, which is JSON and therefore carries no markers.
+[[targets]]
+patterns = [".zenodo.json"]
+scanner = "json"
+insert = [
+  { snippet = "abstract", pointer = "/description", render = "{{ content | plain | unwrap }}" },
+  { snippet = "keywords", pointer = "/keywords", shape = "lines" },
+]
 ```
 
 ## `tagline`
