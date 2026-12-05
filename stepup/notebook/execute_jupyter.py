@@ -49,6 +49,9 @@ __all__ = ("main",)
 
 NO_TIMEOUT_TAG = "stepup-no-timeout"
 
+INJECTED_PARAMETERS_TAG = "injected-parameters"
+"""The tag of the cell that assigns the parameters."""
+
 KERNEL_QUERY_CODE = "from stepup.notebook.kernel_hook import finish as _stepup_finish"
 """The code of the request that `query_kernel` sends after the last cell."""
 
@@ -325,9 +328,12 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def inject_parameters(notebook: NotebookNode, parameters: dict):
     """Insert a code cell that assigns the parameters.
 
-    The new cell is inserted after the first cell tagged `parameters`.
+    The new cell is tagged `injected-parameters`,
+    and is inserted after the first cell tagged `parameters`.
     When no cell has this tag, the new cell is inserted at the top of the notebook
     and a warning is printed on standard error.
+    Cells tagged `injected-parameters` are removed first,
+    because they would assign their parameters after the new cell.
 
     Parameters
     ----------
@@ -342,10 +348,16 @@ def inject_parameters(notebook: NotebookNode, parameters: dict):
     for name, value in parameters.items():
         # The repr of a value loaded from JSON is a Python literal with the same value.
         param_lines.append(f"{name} = {value!r}")
-    cell_id = "sn-execute-jupyter-inject-parameters"
-    param_cell = v4.new_code_cell("\n".join(param_lines), id=cell_id)
+    param_cell = v4.new_code_cell(
+        "\n".join(param_lines),
+        id="sn-execute-jupyter-inject-parameters",
+        metadata={"tags": [INJECTED_PARAMETERS_TAG]},
+    )
+    notebook.cells = [
+        cell for cell in notebook.cells if INJECTED_PARAMETERS_TAG not in get_cell_tags(cell)
+    ]
     for i, cell in enumerate(notebook.cells):
-        if "parameters" in cell.get("metadata", {}).get("tags", []):
+        if "parameters" in get_cell_tags(cell):
             notebook.cells.insert(i + 1, param_cell)
             return
     print(
@@ -383,9 +395,14 @@ def resolve_timeout(timeout: int | None) -> int | None:
 
 def get_cell_timeout(cell: NotebookNode, default_timeout: int | None) -> int | None:
     """Return the timeout of a cell, which is `None` for cells tagged `stepup-no-timeout`."""
-    if NO_TIMEOUT_TAG in cell.get("metadata", {}).get("tags", []):
+    if NO_TIMEOUT_TAG in get_cell_tags(cell):
         return None
     return default_timeout
+
+
+def get_cell_tags(cell: NotebookNode) -> list[str]:
+    """Return the tags in the metadata of a cell, which may have no tags or no metadata."""
+    return cell.get("metadata", {}).get("tags", [])
 
 
 if __name__ == "__main__":

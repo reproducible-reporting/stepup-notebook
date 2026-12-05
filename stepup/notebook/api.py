@@ -93,6 +93,8 @@ def execute_jupyter(
         which may then be overridden by the values in `parameters`.
         When the notebook has no cell tagged `parameters`,
         the new cell is inserted at the top of the notebook and a warning is printed.
+        The new cell is tagged `injected-parameters`,
+        and replaces the cells with this tag, e.g. from an earlier execution with parameters.
     path_info
         A JSON file to which the dependencies of the step are written
         when the step succeeds, in the format of `dump_step_info()` of StepUp Core.

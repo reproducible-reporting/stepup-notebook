@@ -24,6 +24,7 @@ from stepup.core.path import Path
 from stepup.core.stepinfo import StepInfo
 from stepup.notebook.arguments import load_parameters
 from stepup.notebook.execute_jupyter import (
+    INJECTED_PARAMETERS_TAG,
     NO_TIMEOUT_TAG,
     clear_outputs,
     execute_notebook,
@@ -112,6 +113,43 @@ def test_inject_parameters_without_tagged_cell(capsys):
     sources = [cell.source for cell in notebook.cells]
     assert sources[0].splitlines()[1:] == ["dpi = 50"]
     assert sources[1:] == ["# Title", "print(dpi)"]
+    assert "no cell tagged 'parameters'" in capsys.readouterr().err
+
+
+def test_inject_parameters_tag():
+    notebook = v4.new_notebook(cells=[v4.new_code_cell("print(dpi)")])
+    inject_parameters(notebook, {"dpi": 50})
+    assert notebook.cells[0].metadata.tags == [INJECTED_PARAMETERS_TAG]
+
+
+def test_inject_parameters_twice():
+    notebook = v4.new_notebook(
+        cells=[
+            v4.new_code_cell("dpi = 100", metadata={"tags": ["parameters"]}),
+            v4.new_code_cell("print(dpi)"),
+        ]
+    )
+    inject_parameters(notebook, {"dpi": 50})
+    inject_parameters(notebook, {"dpi": 30})
+    sources = [cell.source for cell in notebook.cells]
+    assert sources[0] == "dpi = 100"
+    assert sources[1].splitlines()[1:] == ["dpi = 30"]
+    assert sources[2] == "print(dpi)"
+    # Duplicate cell IDs would make nbformat warn, which the pytest configuration turns into errors.
+    nbformat.validate(notebook)
+
+
+def test_inject_parameters_replaces_tagged_cell(capsys):
+    notebook = v4.new_notebook(
+        cells=[
+            v4.new_code_cell("print(dpi)"),
+            v4.new_code_cell("dpi = 50", metadata={"tags": [INJECTED_PARAMETERS_TAG]}),
+        ]
+    )
+    inject_parameters(notebook, {"dpi": 30})
+    sources = [cell.source for cell in notebook.cells]
+    assert sources[0].splitlines()[1:] == ["dpi = 30"]
+    assert sources[1:] == ["print(dpi)"]
     assert "no cell tagged 'parameters'" in capsys.readouterr().err
 
 

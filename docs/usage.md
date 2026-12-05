@@ -105,6 +105,13 @@ The original notebook is never modified.
 
 When the notebook has no cell tagged `parameters`,
 the parameters are inserted at the top of the notebook and the step prints a warning.
+
+The new cell is tagged `injected-parameters`.
+Cells with this tag are removed before the new cell is inserted,
+so that a notebook already executed with parameters, e.g. the output of another step,
+can be executed again with other parameters.
+Without this, the old cell would come after the new one and override its values.
+
 If you clean your notebooks with [nb-clean](https://github.com/srstevenson/nb-clean),
 preserve the tags in the cell metadata, so that the `parameters` cell keeps its tag:
 

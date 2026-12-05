@@ -34,7 +34,9 @@ The main changes are:
   and `convert_jupyter()` only converts a notebook with the outputs stored in it.
 - Notebooks can be written in the text formats of Jupytext, e.g. a `.py` or `.md` file.
 - Executing the same notebook twice gives the same output files.
-- papermill is no longer used.
+- [`papermill`](https://papermill.readthedocs.io) is no longer used,
+  but StepUp Notebook still uses consistent cell tags to inject parameters,
+  so notebooks written for `papermill` will work with StepUp Notebook and vice versa.
 
 Several changes break plans written for StepUp RepRep 4.2,
 as listed at the top of the Changed section.
@@ -92,6 +94,9 @@ This release requires StepUp Core 4.3.
   on a notebook without a cell tagged `parameters`.
   The parameters are then inserted at the top of the notebook,
   and a warning is printed.
+- The cell with the parameters inserted by `execute_jupyter()` is tagged `injected-parameters`.
+  Cells with this tag are removed before the new cell is inserted,
+  so that a notebook already executed with parameters can be executed again with other parameters.
 - `execute_jupyter()` accepts any mapping as `parameters`, not only a `dict`.
   It rejects `parameters` whose keys are Python keywords, such as `class`,
   or whose values contain NaN or infinity, when `plan.py` is executed.
